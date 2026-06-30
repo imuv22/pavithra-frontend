@@ -213,8 +213,9 @@ const ProductsWithSubCategory = () => {
                 }, 1);
                 return () => clearInterval(interval);
             }
+        } else {
+            window.scrollTo(0, 0);
         }
-        window.scrollTo(0, 0);
     }, [location.key, navType, filteredProductData]);
 
 
