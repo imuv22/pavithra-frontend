@@ -1,0 +1,367 @@
+.popupOverlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.6);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.login_container {
+    width: 75%;
+    /* height: 85%; */
+    height: fit-content;
+    background: white;
+    display: flex;
+    /* align-items: center; */
+    justify-content: space-between;
+}
+
+.image_section {
+    width: 46%;
+    /* height: 100%; */
+    background-color: #000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.image_section img {
+    width: 100%;
+    /* height: 100%; */
+    object-fit: contain;
+}
+
+.form_section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    width: 54%;
+}
+
+.form_section h2 {
+    font-size: 38px;
+    font-weight: 400;
+    margin-bottom: 0px;
+    color: #131118;
+}
+
+.form_section p {
+    font-size: 14px;
+    color: #65635F;
+    margin-bottom: 30px;
+    line-height: 24px;
+}
+
+.form_section span {
+    font-size: 14px;
+    color: #131118;
+}
+
+form {
+    display: flex;
+    flex-direction: column;
+}
+
+.form_container label {
+    font-size: 14px;
+    font-weight: 400;
+    color: #131118;
+}
+
+.form_container input {
+    /* padding-left: 18px; */
+    margin-top: 10px;
+    margin-bottom: 20px;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 400;
+    color: #807D7E;
+    border: 1px solid #00000033;
+    height: 42px;
+    /* width: 382px; */
+    box-sizing: border-box;
+}
+
+.newuser {
+    display: flex;
+    align-items: center;
+    text-align: center;
+    font-size: 14px;
+    color: #131118;
+    justify-content: center;
+}
+
+.form_container {
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    width: 100%;
+    justify-content: center;
+}
+
+.form_container span {
+    font-size: 14px;
+    font-weight: 600;
+    color: #F92929;
+}
+
+.form_section img {
+    width: 100px;
+    height: 100px;
+    object-fit: contain;
+}
+
+.newuser p {
+    font-size: 16px;
+    color: #131118;
+    line-height: 26px;
+    /*  margin: 30px 20px 20px 20px; */
+    text-align: left;
+
+}
+
+.signup {
+    text-decoration: none;
+    color: #d9776a;
+}
+
+
+.form_container button {
+    padding: 10px;
+    background-color: #FF682180;
+    text-transform: uppercase;
+    color: #131118;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+    height: 42px;
+    width: 382px;
+}
+
+.form_container button:hover {
+    background-color: #FF682180;
+    color: #131118;
+}
+
+.login {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+    background-color: white;
+    color: #131118;
+    border: 1px solid #ccc;
+    margin-top: 10px;
+    width: 100%;
+}
+
+.login img {
+    margin-right: 10px;
+}
+
+.arrowback {
+    display: flex;
+    align-items: center;
+    position: absolute;
+    top: 10px;
+    left: 10px;
+}
+
+.closeButton {
+    background: none;
+    border: none;
+    cursor: pointer;
+    position: absolute;
+    top: 10px;
+    right: 10px;
+}
+
+.arrowback p {
+    font-size: 16px;
+    color: #131118;
+}
+
+.number_boxes {
+    display: flex;
+    gap: 20px;
+    padding-bottom: 20px;
+    width: 100%;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+}
+
+.number_boxes input {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+}
+
+.box {
+    width: 60px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(164, 161, 170, 0.2);
+    border-radius: 6px;
+    font-size: 16px !important;
+    font-weight: bold;
+    color: #000;
+    box-sizing: border-box;
+    background-color: #FEF5EB;
+}
+
+
+.box.selected {
+    background-color: #FEF5EB;
+    /* Change to desired background */
+    border-color: #131118;
+    /* Dark border for selected boxes */
+    color: #000;
+    /* Darker number color */
+}
+
+@media (max-width: 1280px) {
+    .box {
+        width: 50px;
+        height: 50px;
+        background-color: #FEF5EB;
+    }
+}
+
+
+@media (max-width: 768px) {
+    .login_container {
+        width: 86%;
+        height: auto;
+    }
+
+    .image_section {
+        width: 100%;
+        display: none;
+    }
+
+    .form_section {
+        width: 100%;
+        padding: 40px 20px;
+        box-sizing: border-box;
+    }
+
+    .form_section p {
+        margin: 14px 30px;
+    }
+
+    .form_container {
+        width: 100%;
+        margin-top: 20px;
+    }
+
+    .form_section h2 {
+        font-size: 24px;
+    }
+
+    .form_section p {
+        font-size: 12px;
+        line-height: 22px;
+        margin: 0px 0px;
+        text-align: center;
+    }
+
+    .form_section span {
+        font-size: 12px;
+    }
+
+    .form_container input {
+        width: 100%;
+    }
+
+    .form_container button {
+        width: 100%;
+        margin-bottom: 10px;
+    }
+
+    .closeButton svg {
+        height: 26px;
+    }
+
+    .box {
+        width: 40px;
+        height: 40px;
+        background-color: #FEF5EB;
+    }
+
+    .newuser {
+        margin-bottom: 10px;
+    }
+
+    .number_boxes {
+        gap: 16px;
+    }
+
+    .arrowback svg {
+        height: 18px;
+    }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+    .form_container {
+        width: 86%;
+    }
+
+    .form_container input {
+        width: 100%;
+    }
+
+    .form_container button {
+        width: 100%;
+    }
+
+    .form_section {
+        padding: 40px 0px;
+    }
+
+    .login_container {
+        /* height: 80%; */
+        width: 86%;
+    }
+}
+
+@media (min-width: 1024px) and (max-width: 1440px) {
+
+    .form_section p {
+        width: 100%;
+        text-align: center !important;
+    }
+
+}
+
+@media (min-width: 1279px) and (max-width: 1440px) {
+    .form_container {
+        width: 86%;
+    }
+
+    .form_container input {
+        width: 100%;
+    }
+
+    .form_container button {
+        width: 100%;
+    }
+
+    .form_section {
+        padding: 40px 0px;
+    }
+
+
+
+}

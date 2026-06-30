@@ -1,0 +1,188 @@
+.filterSortCont {
+    width: 100%;
+    padding: 16px 8%;
+    gap: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+}
+
+.filterSortSubCont {
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.filterCont,
+.sortCont {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.productName {
+    margin: 0;
+    font-family: Amiri, sans-serif !important;
+    font-weight: 500;
+    font-size: 1.25rem;
+    line-height: 1.6;
+    margin-bottom: 0.35em;
+}
+
+.filterBox {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 10px;
+}
+
+.appliedFilters {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+}
+
+.appliedFilters span {
+    font-family: 'Karla', sans-serif;
+    font-weight: 400;
+    font-size: 14px;
+    letter-spacing: -1%;
+    color: #1D2026;
+}
+
+.filterStyle {
+    width: fit-content;
+    background: #FFFFFF;
+    border: 1px solid #00000033;
+    border-radius: 5px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 5px 10px;
+    gap: 10px;
+    cursor: pointer;
+}
+
+.filterStyle span {
+    font-family: 'Karla', sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    letter-spacing: -0.8%;
+    color: #000000;
+}
+
+.numStyle {
+    padding-top: 4px;
+    padding-right: 6px;
+    padding-bottom: 4px;
+    padding-left: 6px;
+    background: #000000;
+    font-family: 'Karla', sans-serif;
+    font-weight: 400;
+    font-size: 10px;
+    line-height: 16px;
+    letter-spacing: 0%;
+    text-align: center;
+    color: #FFFFFF;
+}
+
+.liData {
+    font-family: 'Karla', sans-serif;
+    font-weight: 400;
+    font-size: 14px;
+    letter-spacing: -1%;
+    color: #1D83F8;
+    list-style: none;
+}
+
+.clearAllText {
+    font-family: 'Karla', sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    letter-spacing: -0.8%;
+    text-align: center;
+    color: #FE671F;
+    list-style: none;
+    cursor: pointer;
+}
+
+.showingText {
+    font-family: 'Karla', sans-serif;
+    font-weight: 400;
+    font-size: 15px;
+    letter-spacing: 0%;
+    vertical-align: middle;
+    color: #463F3F;
+}
+
+.showingTabText {
+    display: none;
+}
+
+.sellingPrice {
+    font-family: Amiri, sans-serif !important;
+    font-weight: 400;
+    font-size: 1rem;
+    line-height: 1.5;
+    font-weight: 700;
+}
+
+@media (max-width: 768px) {
+
+    .filterSortSubCont {
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: center;
+        gap: 10px;
+    }
+
+    .filterCont {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .sortCont {
+        flex-direction: column-reverse;
+        align-items: flex-start;
+    }
+
+    .appliedFilters {
+        flex-wrap: wrap;
+    }
+
+    .appliedFilters span {
+        font-size: 12px;
+    }
+
+    .appliedFilters p {
+        font-size: 12px;
+    }
+
+    .showingText {
+        font-size: 12px;
+    }
+
+}
+
+@media (max-width: 350px) {
+    .productName {
+        font-family: Amiri, sans-serif !important;
+        font-weight: 500;
+        font-size: 14px;
+        margin-bottom: 5px;
+    }
+
+    .sellingPrice {
+        font-family: Amiri, sans-serif !important;
+        font-weight: 400;
+        font-size: 14px;
+        font-weight: 700;
+    }
+}

@@ -1,0 +1,119 @@
+/* Background with blur */
+.blur_background {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  backdrop-filter: blur(8px);
+  background: rgba(0, 0, 0, 0.4);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 99999;
+}
+
+/* Popup card styling */
+.popup_card {
+  position: relative;
+  background-color: #ffe9d0;
+  border-radius: 12px;
+  box-shadow: 0px 4px 20px rgba(0, 0, 0, 0.2);
+  text-align: center;
+  width: 100%;
+  max-width: 400px;
+  min-width: 200px;
+  padding: 30px;
+  margin: auto 30px;
+  gap: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  font-family: "Segoe UI", Arial, sans-serif;
+}
+
+.popup_card h2 {
+  font-size: 24px;
+  color: #000000;
+  font-weight: 600;
+}
+
+.value p {
+  font-size: 18px;
+  line-height: 22px;
+  color: #000000;
+  font-family: "Segoe UI", Arial, sans-serif;
+  font-weight: 400;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+
+.close_btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: none;
+  border: none;
+  font-size: 24px;
+  cursor: pointer;
+  color: #888;
+}
+
+.close_btn:hover {
+  color: black;
+}
+
+.popup_card img {
+  width: 100%;
+  max-width: 140px;
+  min-width: 90px;
+  height: auto;
+  object-fit: contain;
+  background: transparent;
+  mix-blend-mode: multiply;
+}
+
+.value {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.addMoreItems {
+  padding: 16px;
+}
+
+.more {
+  color: #fff;
+  text-decoration: none;
+  font-weight: bold;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 30px;
+  border: 1px solid #00000026;
+  border-radius: 4px;
+  padding: 6px 18px;
+  background-color: #000000;
+}
+
+@media (max-width: 400px) {
+  .popup_card h2 {
+    font-size: 22px;
+  }
+
+  .value p {
+    font-size: 15px;
+    line-height: 16px;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 380px) {
+  .value p {
+    font-size: 13px;
+  }
+}

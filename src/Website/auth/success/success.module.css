@@ -1,0 +1,54 @@
+.popupOverlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.6);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.login_container {
+    width: 350px;
+    height: 350px;
+    background: white;
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 40px;
+    position: relative;
+    border-radius: 2px;
+}
+
+.closeButton {
+    background: none;
+    border: none;
+    cursor: pointer;
+    position: relative;
+    position: absolute;
+    top: 10px;
+    right: 10px;
+}
+
+.login_container h1 {
+    font-family: 'Amiri', serif;
+    font-weight: 700;
+    font-size: 24px;
+    line-height: 100%;
+    letter-spacing: 0%;
+    text-align: center;
+    color: #131118;
+}
+
+@media (max-width: 768px) {
+    .login_container {
+        width: 300px;
+        height: 300px;
+        gap: 20px;
+    }
+}

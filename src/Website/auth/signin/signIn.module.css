@@ -1,0 +1,280 @@
+.popupOverlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.8);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 999;
+}
+
+.login_container {
+    width: 75%;
+    /* height: 85%; */
+    height: fit-content;
+    background: white;
+    display: flex;
+    /* align-items: center; */
+    justify-content: space-between;
+    z-index: 1;
+}
+
+.image_section {
+    width: 46%;
+    /* height: 100%; */
+    background-color: #000;
+}
+
+.image_section img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.form_section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 54%;
+    position: relative;
+}
+
+.form_section h2 {
+    font-size: 38px;
+    font-weight: 400;
+    margin-bottom: 0px;
+    color: #131118;
+}
+
+.form_section p {
+    font-size: 14px;
+    color: #65635F;
+    margin-bottom: 40px;
+}
+
+.formLogo img {
+    width: 150px;
+    height: 150px;
+    object-fit: contain;
+}
+
+form {
+    display: flex;
+    flex-direction: column;
+}
+
+.form_container label {
+    font-size: 14px;
+    font-weight: 400;
+    color: #131118;
+}
+
+.form_container input {
+    padding-left: 18px;
+    margin-top: 10px;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 400;
+    color: #807D7E;
+    border: 1px solid #00000033;
+    height: 42px;
+    width: 382px;
+    box-sizing: border-box;
+}
+
+.newuser {
+    display: flex;
+    align-items: center;
+    text-align: center;
+    font-size: 14px;
+    color: #131118;
+    justify-content: center;
+}
+
+.signup {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    font-size: 12px;
+    color: #131118;
+    margin: 20px;
+    text-transform: uppercase;
+    font-family: 'Amiri', serif;
+    cursor: pointer;
+}
+
+.formButton {
+    padding: 10px;
+    background-color: #FF682180;
+    text-transform: uppercase;
+    color: #131118;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+    height: 42px;
+    width: 382px;
+    margin-top: 20px;
+}
+
+.formButton:hover {
+    background-color: #d9776a;
+    color: #fff;
+}
+
+.closeButton {
+    background: none;
+    border: none;
+    cursor: pointer;
+    position: absolute;
+    top: 20px;
+    right: 20px;
+}
+
+.loginWithMail {
+    font-size: 12px;
+    color: #131118;
+    margin-top: 20px;
+    text-transform: uppercase;
+    font-family: 'Amiri', serif;
+    cursor: pointer;
+    text-align: center;
+}
+
+
+
+
+/* phone input styles */
+/* main container */
+.phoneInput {
+    margin-top: 10px;
+    width: 100%;
+    display: flex;
+    align-items: center;
+}
+
+/* the actual input box */
+.phoneInput input {
+    width: 100%;
+    padding: 10px 10px 10px 10px !important;
+    border-top-right-radius: 8px !important;
+    border-bottom-right-radius: 8px !important;
+    border: 1px solid #ccc;
+    font-size: 16px !important;
+    height: 42px !important;
+    box-sizing: border-box;
+}
+
+/* the flag button */
+.phoneInput :global(.react-international-phone-country-selector-button) {
+    background-color: #f8f8f8;
+    border-top-left-radius: 8px;
+    border-bottom-left-radius: 8px;
+    height: 42px;
+    width: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+}
+
+/* flag image inside button */
+.phoneInput :global(.react-international-phone-country-selector-button svg) {
+    width: 24px;
+    height: 16px;
+}
+
+.phoneInput :global(.react-international-phone-country-selector-dropdown) {
+  max-height: 145px;
+  overflow-y: auto;
+}
+
+
+
+
+
+@media (max-width: 768px) {
+    .login_container {
+        width: 86%;
+        height: auto;
+    }
+
+    .image_section {
+        width: 100%;
+        display: none;
+    }
+
+    .form_section {
+        width: 100%;
+        padding: 40px 20px;
+    }
+
+    .form_section p {
+        margin: 14px 30px;
+    }
+
+    .form_container {
+        width: 100%;
+        margin-top: 20px;
+    }
+
+    .form_section h2 {
+        font-size: 24px;
+    }
+
+    .form_container input {
+        width: 100%;
+    }
+
+    .formButton {
+        width: 100%;
+    }
+
+    .closeButton svg {
+        height: 26px;
+    }
+
+
+
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+    .form_container {
+        width: 86%;
+    }
+
+    .form_container input {
+        width: 100%;
+    }
+
+    .formButton {
+        width: 100%;
+    }
+
+    .form_section {
+        padding: 40px 0px;
+    }
+
+    .login_container {
+        /* height: 80%; */
+        width: 86%;
+    }
+
+
+}
+
+@media (min-width: 1024px) and (max-width: 1440px) {
+
+    .form_section p {
+        width: 100%;
+        text-align: center !important;
+    }
+
+}
+
+@media (min-width: 1279px) and (max-width: 1440px) {}

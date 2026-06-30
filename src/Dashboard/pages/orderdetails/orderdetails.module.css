@@ -1,0 +1,627 @@
+.myprofile {
+    display: flex;
+    gap: 40px;
+    padding: 40px 90px;
+}
+
+
+.profilebodyContent {
+    display: flex;
+    flex-direction: column;
+    /* gap: 30px; */
+    padding: 20px;
+}
+
+.container {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    background: #fff;
+    padding: 20px;
+    box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.ordetailsContainer {
+    background-color: #fff;
+    border: 1px solid #eee;
+    border-radius: 8px;
+    width: 100%;
+}
+
+.ordetailsheader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 20px;
+    border-bottom: 1px solid #eee;
+}
+
+.ordetailsheader h2 {
+    font-size: 24px;
+    color: #333;
+    /* margin: 0px; */
+}
+
+.ordetails_status {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.ordetails_status .status {
+    font-size: 16px;
+    color: #4D4D4D;
+}
+
+.status .changestatus {
+    color: #ED0707 !important;
+}
+
+.ordetails_status .status span {
+    font-size: 18px;
+    color: #4D4D4D;
+}
+
+.pnamereview {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+button {
+    background-color: transparent;
+    border: none;
+    border-radius: 5px;
+    padding: 0px 0px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.editButton {
+    background-color: transparent;
+    color: #E9781A;
+    border: none;
+    border-radius: 5px;
+    padding: 8px 16px;
+    cursor: pointer;
+    font-size: 14px;
+    font-family: 'Karla', sans-serif;
+}
+
+.reviewbtn {
+    background-color: transparent;
+    color: #000000;
+    border: none;
+    padding: 0px 0px;
+    cursor: pointer;
+    font-size: 14px;
+    text-decoration-line: underline;
+}
+
+.ordetailsbody {
+    display: flex;
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 12px 16px;
+    gap: 20px;
+    color: #666666;
+}
+
+.ordetailsaddress {
+    display: flex;
+    align-items: flex-start;
+    padding: 12px 0px;
+    gap: 20px;
+    color: #666666;
+    margin: 10px 20px;
+}
+
+.address_container {
+    display: flex;
+    /*   border-radius: 4px;
+    border: 1px solid #E6E6E6; */
+}
+
+.address_box {
+    border: 1px solid #E6E6E6;
+}
+
+.address_box .h3 {
+    border-bottom: 1px solid #E6E6E6;
+    padding: 16px;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.address_deets {
+    padding: 12px 16px;
+}
+
+.address_deets p {
+    font-size: 14px;
+    line-height: 24px;
+}
+
+.order_deets {
+    padding: 12px 0px;
+}
+
+.order_deets p {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 16px;
+}
+
+.order_head p {
+    font-size: 14px;
+    line-height: 24px;
+}
+
+.order_summary {
+    border: 1px solid #E6E6E6;
+    border-radius: 4px;
+    width: 50%;
+}
+
+.order_summary .order_head {
+    border-bottom: 1px solid #E6E6E6;
+    padding: 12px 16px;
+    display: flex;
+    gap: 8px;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 14px;
+    line-height: 24px;
+}
+
+.progress_container {
+    margin-top: 50px;
+    margin-bottom: 10px;
+    margin-left: auto;
+    margin-right: auto;
+    width: 100%;
+}
+
+.timmerProgress {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 88px;
+    width: 100%;
+    margin: -21px 0px 10px 39px;
+}
+
+.progress_step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    width: 25%;
+}
+
+.progress_step .circle {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: #f2f2f2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    color: #b3b3b3;
+}
+
+.progress_step p {
+    margin: 10px 0 5px;
+    color: #000000;
+    font-weight: 600;
+    text-align: center;
+}
+
+.progress_step small {
+    color: #999;
+    text-align: center;
+}
+
+.progress_step.active .circle {
+    background-color: #000000;
+    color: white;
+}
+
+.progress_step.active small {
+    color: #7c7c7c;
+}
+
+.progress_step.active+.progress_step::before {
+    content: '';
+    position: absolute;
+    top: 18px;
+    left: -42%;
+    width: 82%;
+    height: 4px;
+    background-color: #000000;
+}
+
+.progress_step:first-child::before {
+    content: none;
+    /* Don't add a line before the first step */
+}
+
+
+
+.orderSummary {
+    width: 100%;
+}
+
+.ordertable {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 20px;
+}
+
+.ordertable th,
+.ordertable td {
+    padding: 12px 15px;
+    text-align: left;
+    font-size: 14px;
+}
+
+.ordertable th {
+    background-color: #FAF3E0;
+}
+
+.orderbuttons {
+    display: flex;
+    justify-content: flex-end;
+    float: right;
+    gap: 10px;
+    width: 100%;
+}
+
+.productalign {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+
+.order_rejection {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+}
+
+.rejection {
+    width: 100%;
+    border: 1px solid #E6E6E6;
+    border-radius: 6px;
+    padding: 10px 0px;
+    font-size: 14px;
+}
+
+.trackOrderBtn,
+.invoiceBtn {
+    padding: 10px 15px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.trackOrderBtn {
+    background-color: #fff;
+    color: #C86550;
+    border: 1px solid #C86550;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background-color 0.3s ease, transform 0.3s ease;
+}
+
+.trackOrderBtn:hover {
+    background-color: #C86550;
+    color: #fff;
+    transform: scale(1.1);
+}
+
+.invoiceBtn {
+    background-color: #000000;
+    color: white;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background-color 0.3s ease, transform 0.3s ease;
+    font-family: 'Karla', sans-serif;
+}
+
+.invoiceBtn:hover {
+    background-color: #fff;
+    color: #C86550;
+    border: 1px solid #C86550;
+    transform: scale(1.1);
+}
+
+.display {
+    display: flex;
+}
+
+.total_price {
+    color: #000000;
+    font-weight: 600;
+    font-size: 18px;
+}
+
+.productImage {
+    width: 100px;
+    height: 100px;
+    object-fit: contain;
+    background-color: #000000;
+}
+
+.productNameText {
+    font-family: 'Karla', sans-serif;
+    font-weight: 500;
+    font-size: 14px;
+    line-height: 100%;
+    letter-spacing: 0%;
+    color: #000000;
+
+}
+
+.orderStatusText {
+    font-family: 'Karla', sans-serif;
+    font-weight: 500;
+    font-size: 14px;
+    line-height: 100%;
+    letter-spacing: 0%;
+    color: #000000;
+}
+
+.orderTypeStyle {
+    background-color: #000;
+    color: #fff;
+    border-radius: 25px;
+    font-size: 10px;
+    padding: 6px 10px;
+    font-family: 'Karla', sans-serif;
+    border: 1px solid #F9BB9E;
+    width: fit-content;
+}
+
+.sellingPriceText {
+    color: #000000;
+    font-size: 14px;
+    font-weight: 600;
+    font-family: 'Karla', sans-serif;
+}
+
+.paybox {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+
+
+@media (max-width: 1266px) {
+    .ordetailsaddress {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .timmerProgress {
+        display: flex;
+        justify-content: flex-start;
+        align-items: center;
+        gap: 88px;
+        width: 100%;
+        margin: -21px 0px 10px 39px;
+    }
+}
+
+@media (max-width: 540px) {
+    .display {
+        flex-direction: column;
+    }
+
+    .container {
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .progressmobile {
+        flex-direction: column;
+    }
+
+    .progress_step {
+        flex-direction: row;
+        align-items: center;
+        position: relative;
+        width: 100%;
+        gap: 20px;
+    }
+}
+
+@media (max-width: 768px) {
+
+    /*  .container{
+        flex-direction: column;
+        gap: 20px;
+    } */
+    .ordetails_status .status span {
+        font-size: 14px;
+    }
+
+    .rejection {
+        width: 100%;
+    }
+
+    .order_rejection {
+        flex-direction: column;
+        margin-top: 20px;
+    }
+
+    .promenu {
+        display: none;
+    }
+
+    .myprofile {
+        padding: 0px 0px;
+    }
+
+    .ordetailsContainer {
+        border: none;
+    }
+
+
+    .address_container {
+        flex-direction: column;
+        width: 100%;
+        padding: 0px 0px;
+    }
+
+    .order_summary {
+        width: 100%;
+    }
+
+    /*  .progress_container {
+        display: none;
+    }
+ */
+
+
+    .ordertable th,
+    .ordertable td {
+        padding: 18px 8px;
+        vertical-align: top;
+    }
+
+    .ordertable {
+        margin-bottom: 0px;
+    }
+
+    .ordetailsheader {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        padding: 20px 20px;
+        border-bottom: none;
+        flex-wrap: wrap;
+        gap: 20px;
+        flex-direction: column-reverse;
+    }
+
+    .ordetailsheader h2 {
+        font-size: 20px;
+        margin: 0px;
+    }
+
+    .ordetails_status {
+        align-items: flex-start;
+        flex-direction: column;
+        width: 100%;
+    }
+
+    .ordetails_status .status {
+        font-size: 14px;
+    }
+
+    .productalign {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .editButton {
+        background-color: transparent;
+        color: #000000;
+        border: none;
+        padding: 0px 0px;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: bold;
+        text-decoration-line: underline;
+    }
+
+    .orderbuttons {
+        justify-content: center;
+    }
+
+    .display {
+        flex-direction: column;
+    }
+}
+
+@media (min-width: 768px) {
+    .myprofile {
+        padding: 40px 30px;
+        gap: 20px;
+    }
+
+
+    .ordetails_status {
+        font-size: 14px;
+    }
+
+    .status span {
+        font-size: 14px !important;
+    }
+
+    .order_summary {
+        width: 100%;
+    }
+
+    /* .ordetailsaddress {
+        flex-direction: column;
+        width: 100%
+    } */
+
+}
+
+@media (min-width: 1024px) and (max-width: 1440px) {
+    .myprofile {
+        padding: 40px 40px;
+        gap: 20px;
+    }
+
+    .progress_container {
+        width: 100%;
+    }
+
+    .orderStatusText {
+        font-weight: 400;
+        font-size: 12px;
+    }
+
+}
+
+@media (max-width: 425px) {
+    .productNameText {
+        font-weight: 400;
+        font-size: 12px;
+    }
+
+    .orderTypeStyle {
+        font-size: 10px;
+        padding: 6px 6px;
+    }
+    .sellingPriceText {
+        font-size: 12px;
+        font-weight: 500;
+    }
+    .total_price {
+        font-size: 16px;
+    }
+}
+@media (max-width: 380px) {
+    .orderTypeStyle {
+        font-size: 9px;
+        padding: 6px 6px;
+    }
+    .sellingPriceText {
+        font-size: 12px;
+        font-weight: 500;
+    }
+    .total_price {
+        font-size: 14px;
+    }
+}

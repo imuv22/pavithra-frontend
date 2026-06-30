@@ -1,0 +1,340 @@
+.sliderContainer {
+    text-align: left;
+    margin: 140px 0px;
+    padding-left: 6%;
+    /* z-index: 999; */
+    position: relative;
+}
+
+.sliderheading {
+    width: 26%;
+}
+
+.slidermain {
+    display: flex;
+    gap: 40px;
+}
+
+.sliderCards {
+    gap: 20px;
+    width: 70%;
+}
+
+.title {
+    font-size: 20px;
+    font-weight: 400;
+    color: #555;
+    margin-bottom: 0.3rem;
+}
+
+.subtitle {
+    font-size: 40px;
+    line-height: 48px;
+    color: #1E1E1E;
+    margin-top: 20px;
+}
+
+.slickSlider {
+    margin: 0 auto;
+    position: relative;
+    max-width: 1000px;
+}
+
+.productCard {
+    text-align: center;
+    width: 260px;
+    margin-right: 20px;
+}
+
+.productCard img {
+    width: 260px;
+    height: 280px;
+    object-fit: contain;
+    background-color: #000;
+}
+
+.productCard {
+    outline: none;
+    /* Disables the default focus outline */
+}
+
+.productCard:focus {
+    outline: none;
+    /* Ensures no outline appears when the element is focused */
+}
+
+.productName {
+    /* font-family: 'Karla', sans-serif; */
+    font-family: 'Amiri', serif;
+    font-weight: 400;
+    font-size: 16px;
+    line-height: 100%;
+    letter-spacing: 0%;
+    color: #000000;
+    margin-bottom: 0.5rem;
+    text-align: left;
+    padding-top: 5px;
+}
+
+
+.price {
+    font-size: 0.9rem;
+    text-align: left;
+}
+
+.currentPrice {
+    color: #000;
+    /* font-family: 'Karla', sans-serif; */
+    font-family: 'Amiri', serif;
+    font-weight: 700;
+    font-size: 18px;
+    line-height: 100%;
+    letter-spacing: 0%;
+}
+
+.originalPrice {
+    text-decoration: line-through;
+    color: #999;
+    margin-left: 0.5rem;
+}
+
+/* Custom Arrow Styling */
+.customArrow {
+    position: absolute;
+    top: 68%;
+    transform: translateY(-50%);
+    z-index: 10;
+    font-size: 2rem;
+    color: #00000099;;
+    cursor: pointer;
+}
+
+.leftArrow {
+    left: -41%;
+}
+
+.rightArrow {
+    left: -34%;
+}
+
+/* Override slick dots */
+.slick-dots li button:before {
+    color: #000;
+}
+
+.slick-dots li.slick-active button:before {
+    color: #555;
+}
+
+.sliderContainer .slick-prev:before,
+.sliderContainer .slick-next:before {
+    color: transparent !important;
+}
+
+.noProduct {}
+
+@media (max-width: 467px) {
+    .sliderContainer {
+        margin: 60px 0px;
+    }
+
+    .slidermain {
+        flex-direction: column;
+        align-items: center;
+        gap: 20px;
+    }
+
+    .sliderheading {
+        width: 100%;
+    }
+
+    .sliderCards {
+        width: 100%;
+    }
+
+    .productCard img {
+        width: 90%;
+        /* height: 100%; */
+        height: 160px;
+    }
+
+    .leftArrow {
+        left: 78%;
+        top: -26%;
+    }
+
+    .rightArrow {
+        left: 88%;
+        top: -26%;
+    }
+
+    .sliderCards svg {
+        width: 100%;
+    }
+
+    .productName {
+        font-size: 14px;
+        text-align: left;
+    }
+
+    .currentPrice {
+        font-family: 'Amiri', serif;
+        font-weight: 500;
+        font-size: 12px;
+    }
+
+    .subtitle {
+        font-size: 24px;
+        line-height: 24px;
+        text-align: left;
+        width: 60%;
+        margin-top: 10px;
+    }
+
+    .title {
+        font-size: 14px;
+        text-align: left;
+    }
+}
+
+@media (min-width: 468px) and (max-width: 767px) {
+    .sliderContainer {
+        margin: 60px 0px;
+    }
+
+    .slidermain {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .sliderheading {
+        width: 100%;
+    }
+
+    .sliderCards {
+        width: 100%;
+    }
+
+    .productCard img {
+        width: 90%;
+        height: 180px;
+    }
+
+    .leftArrow {
+        left: 86%;
+        top: -26%;
+    }
+
+    .rightArrow {
+        left: 92%;
+        top: -26%;
+    }
+
+    .sliderCards svg {
+        width: 100%;
+    }
+
+    .subtitle {
+        font-size: 24px;
+        line-height: 24px;
+        text-align: left;
+        width: 60%;
+        margin-top: 10px;
+    }
+
+    .title {
+        font-size: 14px;
+        text-align: left;
+    }
+
+    .productName {
+        font-size: 14px;
+        text-align: left;
+    }
+
+    .currentPrice {
+        font-family: 'Amiri', serif;
+        font-weight: 500;
+        font-size: 14px;
+    }
+
+    .price {
+        font-size: 12px;
+        text-align: left;
+    }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+    .leftArrow {
+        left: -70%;
+    }
+
+    .rightArrow {
+        left: -54%;
+    }
+
+    .productCard img {
+        width: 90%;
+        height: 180px;
+    }
+
+    .productName {
+        font-size: 14px;
+        text-align: left;
+    }
+
+    .currentPrice {
+        font-family: 'Amiri', serif;
+        font-weight: 500;
+        font-size: 14px;
+    }
+    .subtitle {
+        font-size: 36px;
+        line-height: 48px;
+        text-align: left;
+    }
+
+    .title {
+        font-size: 14px;
+        text-align: left;
+    }
+
+    .sliderheading {
+        width: auto;
+    }
+
+    .sliderCards {
+        width: 58%;
+    }
+}
+
+@media (min-width: 1024px) and (max-width: 1279px) {
+
+    .productCard img {
+        width: 90%;
+        height: 200px;
+    }
+
+    .productName {
+        font-size: 14px;
+        text-align: left;
+    }
+    .currentPrice {
+        font-family: 'Amiri', serif;
+        font-weight: 500;
+        font-size: 16px;
+    }
+    .leftArrow {
+        left: -42%;
+    }
+
+    .rightArrow {
+        left: -36%;
+    }
+
+    .subtitle {
+        font-size: 28px;
+        color: #1E1E1E;
+        margin-top: 0px;
+    }
+}

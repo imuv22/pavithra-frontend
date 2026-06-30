@@ -1,0 +1,163 @@
+.profilebodyContainer {
+    background-color: #fff;
+    /*  padding: 24px; */
+    border: 1px solid #eee;
+    border-radius: 8px;
+    width: 100%;
+    /* box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.1); */
+}
+
+.profileheader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0px 20px;
+    border-bottom: 1px solid #eee;
+}
+
+.profileheader h2 {
+    font-size: 24px;
+    color: #333;
+    /* margin: 0px; */
+}
+
+.editButton {
+    background-color: #000000;
+    color: #fff;
+    border: none;
+    border-radius: 5px;
+    padding: 8px 16px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.profilebodyContent {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px;
+}
+
+.profilebodyDetails {
+    display: flex;
+    flex-direction: column;
+    margin-right: 32px;
+    width: 70%;
+}
+
+.profilebodyDetails label {
+    display: block;
+    font-size: 14px;
+    color: #1A1A1A;
+    margin-bottom: 8px;
+}
+
+.profilebodyDetails input {
+    /*  width: 70%; */
+    padding: 10px;
+    font-size: 14px;
+    margin-bottom: 16px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    background-color: transparent;
+}
+
+.profilebodyDetails input:disabled {
+    background-color: transparent;
+}
+
+.savechanges {
+    background-color: #000000;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    padding: 10px 16px;
+    cursor: pointer;
+    font-size: 14px;
+    margin-top: 16px;
+    width: 20%;
+    font-family: 'Karla', sans-serif;
+    letter-spacing: -0.1px;
+}
+
+.profilebodyImage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 20%;
+}
+
+.profilebodyImage .avatar {
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin-bottom: 16px;
+}
+
+.changeImageButton {
+    background-color: transparent;
+    border: 1px solid #000000;
+    color: #000000;
+    border-radius: 5px;
+    padding: 8px 16px;
+    cursor: pointer;
+    font-size: 14px;
+    font-family: 'Karla', sans-serif;
+    letter-spacing: -0.1px;
+}
+
+.deleteImageButton {
+    border: 1px solid red !important;
+    color: red !important;
+}
+
+@media (max-width: 768px) {
+    .profilebodyContainer {
+        border: none;
+    }
+
+    .profilebodyImage {
+        width: 100%;
+    }
+    .profilebodyDetails {
+        width: 100%;
+        margin-right: 0px;
+    }
+    .profilebodyContent{
+        flex-direction: column-reverse;
+        gap: 20px;
+    }
+    .changeImageButton{
+        width: 50%;
+    }
+    .savechanges {
+        width: 100%;
+    }
+
+    .profileheader h2 {
+        font-size: 20px;
+    }
+    .profileheader{
+        display: none !important;
+    }
+}
+@media (min-width: 768px) and (max-width: 1123px) {
+    .profilebodyContent{
+        flex-direction: column-reverse;
+        gap: 20px;
+    }
+    .profilebodyDetails {
+        width: 100%;
+        margin-right: 0px;
+    }
+    .changeImageButton{
+        width: 50%;
+    }
+    .profilebodyImage {
+        width: 100%;
+    }
+    .myprofile{
+        padding: 40px 60px;
+    }
+}

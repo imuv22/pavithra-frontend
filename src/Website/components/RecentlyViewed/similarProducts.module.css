@@ -1,0 +1,248 @@
+.sliderContainer {
+  text-align: center;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding-bottom: 30px;
+}
+
+.heading {
+  font-size: 2rem;
+  font-weight: bold;
+  margin-bottom: 12px;
+  color: #1e1e1e;
+  text-align: left;
+}
+
+.slickSlider {
+  margin: 0 auto;
+}
+
+.productCard {
+  text-align: left;
+  padding: 1rem;
+}
+
+.productmain {
+  display: flex;
+  justify-content: center;
+  margin-right: 24px;
+}
+
+.productimgcont {
+  text-decoration: none;
+}
+
+.productImage img {
+  width: 100%;
+  height: 280px;
+  object-fit: contain;
+  background-color: #000;
+}
+
+.productName {
+  font-size: 1rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+  color: #333;
+  text-align: left;
+  margin-top: 10px;
+}
+
+.productPrice {
+  font-size: 0.9rem;
+  text-align: left;
+}
+
+.currentPrice {
+  font-weight: bold;
+  color: #000;
+}
+
+.originalPrice {
+  text-decoration: line-through;
+  color: #999;
+  margin-left: 0.5rem;
+}
+
+/* Custom Arrows */
+.customArrow {
+  position: absolute;
+  top: -76px;
+  transform: translateY(-50%);
+  z-index: 10;
+  font-size: 24px;
+  cursor: pointer;
+  color: #00000099;
+  ;
+  width: 32px;
+}
+
+.customArrow svg {
+  width: 100%;
+  height: auto;
+}
+
+.leftArrow {
+  left: 93%;
+}
+
+.rightArrow {
+  right: 0px;
+}
+
+.productCard {
+  outline: none;
+}
+
+.productCard:focus {
+  outline: none;
+}
+
+
+@media (max-width: 420px) {
+  .sliderContainer {
+    margin: 0px 12px;
+
+  }
+
+  .productCard {
+    padding: 1rem 10px;
+  }
+
+  .productImage {
+    width: 100% !important;
+  }
+
+  .heading {
+    font-size: 24px;
+    margin-bottom: 0px;
+    margin: 0px 12px;
+  }
+
+  .leftArrow {
+    left: 82%;
+  }
+
+  .rightArrow {
+    left: 92%;
+  }
+
+  .customArrow {
+    top: -42px;
+  }
+
+  .customArrow svg {
+    width: 70%;
+    height: auto;
+  }
+}
+
+@media (min-width: 420px) and (max-width: 546px) {
+  .sliderContainer {
+    margin: 0px 20px;
+  }
+
+  .heading {
+    font-size: 24px;
+    margin-bottom: 0px;
+    margin: 0px 12px;
+  }
+
+  .leftArrow {
+    left: 82%;
+  }
+
+  .rightArrow {
+    left: 92%;
+  }
+
+  .customArrow {
+    top: -42px;
+  }
+
+  .customArrow svg {
+    width: 70%;
+    height: auto;
+  }
+
+  .productImage {
+    width: 180px !important;
+  }
+
+  .productImage img {
+    height: 240px;
+  }
+}
+
+@media (min-width: 546px) and (max-width: 768px) {
+  .sliderContainer {
+    margin: 0px 20px;
+  }
+
+  .heading {
+    font-size: 24px;
+    margin-bottom: 0px;
+    margin: 0px 12px;
+  }
+
+  .leftArrow {
+    left: 82%;
+  }
+
+  .rightArrow {
+    left: 92%;
+  }
+
+  .customArrow {
+    top: -42px;
+  }
+
+  .customArrow svg {
+    width: 70%;
+    height: auto;
+  }
+
+
+  .productImage img {
+    height: 240px;
+    object-fit: contain;
+  }
+
+  .productCard {
+    padding: 1rem 10px;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 824px) {
+  .sliderContainer {
+    margin: 0px 40px;
+  }
+
+  .leftArrow {
+    left: 90%;
+  }
+
+  .productImage img {
+    height: 210px !important;
+  }
+}
+
+@media (min-width: 824px) and (max-width: 1024px) {
+  .sliderContainer {
+    margin: 0px 40px;
+  }
+
+  .leftArrow {
+    left: 90%;
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1224px) {
+  .sliderContainer {
+    margin: 0px 60px;
+  }
+
+  .leftArrow {
+    left: 92%;
+  }
+}

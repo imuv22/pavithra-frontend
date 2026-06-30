@@ -1,0 +1,37 @@
+.deleteModalStyle {
+    align-items: center;
+    display: flex;
+    flex-direction: column;
+}
+
+.notifText {
+    font-family: 'Karla', sans-serif;
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 30px;
+    letter-spacing: 0.005em;
+    text-align: center;
+    color: #1D1F2C;
+}
+
+.desc {
+    font-family: 'Karla', sans-serif;
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 22px;
+    letter-spacing: 0.005em;
+    text-align: center;
+    color: #667085;
+}
+
+.deleteButtonStyle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.crossStyle {
+    justify-content: end;
+    display: flex;
+    align-items: flex-end;
+}

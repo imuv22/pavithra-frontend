@@ -1,0 +1,171 @@
+* {
+    box-sizing: border-box;
+}
+
+
+.container {
+    width: 100%;
+    gap: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    padding: 40px 80px 0px 80px;
+    background: #FF682180;
+    text-transform: uppercase;
+}
+
+.footerNav {
+    width: 100%;
+    gap: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: center;
+}
+
+.footerfoot {
+    width: 100%;
+}
+
+.icons {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 20px;
+}
+
+.icons a {
+    text-decoration: none;
+}
+
+.icons img {
+    width: 100px;
+    height: 100px;
+    border-radius: 0px;
+    object-fit: contain;
+    cursor: pointer;
+}
+
+.icons a img {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    object-fit: contain;
+    cursor: pointer;
+}
+
+.line::before {
+    content: '';
+    display: block;
+    width: 100%;
+    border-top: 0.7px solid black;
+}
+
+.copywrite {
+    color: black;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 30px 0px;
+}
+
+.copywrite p {
+    font-weight: bold;
+}
+
+.footerNavBox {
+    flex: 1 1 22%;
+    min-width: 200px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.footerNav h2 {
+    color: black;
+    font-size: 22px;
+    font-style: normal;
+    font-weight: 600;
+    line-height: 28px;
+    letter-spacing: 1.2px;
+}
+
+.footerNav ul {
+    font-size: 16px;
+    font-style: normal;
+    font-weight: 500;
+    line-height: 32px;
+}
+
+.footerNav ul li {
+    list-style-type: none;
+    color: black;
+    /* text-transform: capitalize; */
+    align-items: flex-start;
+    display: flex;
+    transition: all 0.2s ease-in-out;
+}
+
+.footerNav ul li:hover {
+    color: black;
+}
+
+.addressLine {
+    max-width: 40ch;
+    word-wrap: break-word;
+    line-height: 2;
+    cursor: pointer;
+}
+
+.dropdownTrigger {
+    cursor: pointer;
+}
+
+
+@media (max-width: 1200px) {
+    .footerNavBox {
+        flex: 1 1 30%;
+    }
+}
+
+@media (max-width: 900px) {
+    .container {
+        padding: 40px 40px 0px 40px;
+        text-transform: uppercase;
+    }
+
+    .footerNavBox {
+        flex: 1 1 45%;
+    }
+}
+
+@media (max-width: 600px) {
+    .footerNavBox {
+        flex: 1 1 90%;
+    }
+
+    .footerNav h2 {
+        font-size: 18px;
+    }
+
+    .footerNav ul {
+        font-size: 14px;
+    }
+
+    .copywrite {
+        font-size: 12px;
+    }
+}
+
+@media (max-width: 450px) {
+    .container {
+        padding: 20px 20px 0px 20px;
+        text-transform: uppercase;
+    }
+}

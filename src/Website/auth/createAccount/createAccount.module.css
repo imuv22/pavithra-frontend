@@ -1,0 +1,255 @@
+.popupOverlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.6);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.login_container {
+    width: 75%;
+    height: fit-content;
+    background: white;
+    display: flex;
+    justify-content: space-between;
+    z-index: 1;
+}
+
+.image_section {
+    width: 46%;
+    background: #000;
+}
+
+.image_section img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.form_section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    width: 54%;
+    position: relative;
+    overflow-y: auto;
+}
+
+.closeButton {
+    background: none;
+    border: none;
+    cursor: pointer;
+    position: relative;
+    position: absolute;
+    top: 10px;
+    right: 10px;
+}
+
+.formLogo img {
+    width: 120px;
+    height: 100px;
+    object-fit: contain;
+}
+
+.form_section h2 {
+    font-size: 38px;
+    font-weight: 400;
+    color: #131118;
+}
+
+.form_text {
+    font-size: 14px;
+    color: #65635F;
+    margin-bottom: 20px;
+}
+
+.form_container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.inputCont {
+    width: 100%;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.form_container label {
+    font-size: 14px;
+    font-weight: 400;
+    color: #131118;
+}
+
+.form_container input {
+    padding-left: 18px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 400;
+    color: #807D7E;
+    border: 1px solid #00000033;
+    height: 40px;
+    width: 382px;
+    box-sizing: border-box;
+}
+
+.formButton {
+    padding: 10px;
+    margin-top: 10px;
+    background-color: #FF682180;
+    text-transform: uppercase;
+    color: #131118;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+    height: 40px;
+    width: 382px;
+}
+
+.formButton:hover {
+    background-color: #d9776a;
+    color: #fff;
+}
+
+.signup {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    font-size: 12px;
+    color: #131118;
+    text-transform: uppercase;
+    cursor: pointer;
+}
+
+.signup svg {
+    width: 25px;
+    height: 25px;
+}
+
+
+
+/* phone input styles */
+/* main container */
+.phoneInput {
+    margin-top: 10px;
+    width: 100%;
+    display: flex;
+    align-items: center;
+}
+
+/* the actual input box */
+.phoneInput input {
+    width: 100%;
+    padding: 10px 10px 10px 10px !important;
+    border-top-right-radius: 8px !important;
+    border-bottom-right-radius: 8px !important;
+    border: 1px solid #ccc;
+    font-size: 14px !important;
+    height: 42px !important;
+    box-sizing: border-box;
+}
+
+/* the flag button */
+.phoneInput :global(.react-international-phone-country-selector-button) {
+    background-color: #f8f8f8;
+    border-top-left-radius: 8px;
+    border-bottom-left-radius: 8px;
+    height: 42px;
+    width: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+}
+
+/* flag image inside button */
+.phoneInput :global(.react-international-phone-country-selector-button svg) {
+    width: 24px;
+    height: 16px;
+}
+
+.phoneInput :global(.react-international-phone-country-selector-dropdown) {
+    max-height: 145px;
+    overflow-y: auto;
+}
+
+@media (max-width: 1084px) {
+    .form_section h2 {
+        font-size: 30px;
+        font-weight: 400;
+        color: #131118;
+    }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+
+    .form_container,
+    .login_container {
+        width: 86%;
+    }
+
+    .form_container input,
+    .formButton {
+        width: 100%;
+    }
+}
+
+@media (max-width: 768px) {
+
+    .form_section {
+        width: 100%;
+        justify-content: flex-start;
+        max-height: 88vh;
+        overflow-y: auto;
+        padding-top: 30px 20px 20px 20px;
+        box-sizing: border-box;
+    }
+
+    .login_container {
+        width: 86%;
+        max-width: 400px;
+        height: auto;
+    }
+
+    .image_section {
+        width: 100%;
+        display: none;
+    }
+
+    .form_section,
+    .form_container {
+        width: 100%;
+    }
+
+    .form_section h2 {
+        font-size: 24px;
+    }
+
+    .form_container input,
+    .formButton {
+        width: 100%;
+    }
+
+    .closeButton svg {
+        height: 26px;
+    }
+
+    .signup svg {
+        width: 20px;
+        height: 20px;
+    }
+}
