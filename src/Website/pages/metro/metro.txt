@@ -1,0 +1,265 @@
+
+A. BLUE LINE
+
+/// Stations
+1. Central Silk Board
+2. HSR Layout
+3. Agara
+4. Ibbaluru
+5. Bellandur
+6. Kadubeesanahalli
+7. Kodibeesanahalli
+8. Marathahalli
+9. ISRO
+10. Doddanekundi
+11. DRDO Sports Complex
+12. Sarasvathi Nagar
+13. Krishnarajapura (KR Puram)
+14. Kasturi Nagar
+15. Horamavu
+16. HRBR Layout
+17. Kalyan Nagar
+18. HBR Layout
+19. Nagawara
+20. Veerannapalya
+21. Kempapura
+22. Hebbala
+23. Kodigehalli
+24. Jakkur Cross
+25. Yelahanka
+26. Bagalur Cross
+27. Bettahalasuru
+28. Doddajala
+29. Airport City
+30. KIAL Terminals 
+
+/// Under Construction
+
+/// Interchange
+• Yellow Line: Central Silk Board
+• Purple Line: KR Puram
+• Pink Line: Nagawara
+• KR Puram Railway Station: KR Puram 
+
+/// Key Hubs
+• Kempegowda International Airport
+• Manyata Tech Park
+• Marathahalli ORR Tech Hub
+• Mahadevapura EPIP Zone
+• KR Puram Railway Station
+• Hebbal Business Corridor 
+
+
+
+
+B. PURPLE LINE 
+
+/// Stations 
+1. Whitefield (Kadugodi)
+2. Hopefarm Channasandra
+3. Kadugodi Tree Park
+4. Pattandur Agrahara
+5. Sri Sathya Sai Hospital
+6. Nallurhalli
+7. Kundalahalli
+8. Seetharamapalya
+9. Hoodi
+10. Garudacharpalya
+11. Singayyanapalya
+12. Krishnarajapura (KR Pura)
+13. Benniganahalli
+14. Baiyappanahalli
+15. Swami Vivekananda Road
+16. Indiranagar
+17. Halasuru
+18. Trinity
+19. MG Road
+20. Cubbon Park
+21. Dr. BR Ambedkar (Vidhana Soudha)
+22. Sir M. Visveshwaraya (Central College)
+23. Nadaprabhu Kempegowda (Majestic)
+24. City Railway Station
+25. Magadi Road
+26. Sri Balagangadharanatha Swamiji
+27. Vijayanagar
+28. Attiguppe
+29. Deepanjali Nagara
+30. Mysuru Road
+31. Pantharapalya-Nayandahalli
+32. Rajarajeshwari Nagar
+33. Jnanabharathi
+34. Pattanagere
+35. Kengeri Bus Terminal
+36. Kengeri
+37. Challaghatta 
+
+/// Actively Operational 
+
+/// Interchange 
+• Green Line: Nadaprabhu Kempegowda Station (Majestic)
+• Blue Line (upcoming): Krishnarajapura (KR Pura)
+• Pink Line (upcoming): MG Road
+• CITY RAILWAY STATION: Majestic 
+
+/// Key Hubs 
+• ITPL & Whitefield Tech Park
+• Bengaluru City Railway Station
+• Kempegowda Bus Stand (Majestic)
+• MG Road Commercial District
+• Indiranagar Business Hub
+• Kengeri Satellite Town 
+
+
+
+
+C. YELLOW LINE 
+
+/// Stations 
+1. Rashtreeya Vidyalaya Road (RV Road)
+2. Besigudde
+3. Jayadeva Hospital
+4. BTM Layout
+5. Central Silk Board
+6. Bommanahalli
+7. Hongasandra
+8. Kudlu Gate
+9. Singasandra
+10. Hosa Road
+11. Beratena Agrahara
+12. Electronic City
+13. Infosys Foundation Konappana Agrahara
+14. Huskur Road
+15. Hebbagodi
+16. Delta Electronics Bommasandra
+
+/// Actively Operational 
+
+/// Interchange 
+• Green Line: RV Road
+• Pink Line (upcoming): Jayadeva Hospital
+• Blue Line (upcoming): Central Silk Board
+
+/// Key Hubs 
+• Electronic City: Infosys, Wipro, TCS
+• Silk Board Junction
+• BTM Layout & HSR Layout
+• Bommasandra Industrial Estate
+• Hebbagodi Industrial Area
+• Kudlu Gate Commercial Hub 
+
+
+
+
+D. PINK LINE 
+
+/// Stations 
+1. Kalena Agrahara
+2. Hulimavu
+3. IIMB
+4. JP Nagar 4th Phase
+5. Jayadeva Hospital
+6. Tavarekere
+7. Dairy Circle
+8. Lakkasandra
+9. Langford Town
+10. National Military School
+11. Mahatma Gandhi Road (MG Road)
+12. Shivaji Nagar
+13. Cantonment
+14. Pottery Town
+15. Tannery Road
+16. Venkateshpura
+17. Kadugondanahalli
+18. Nagawara
+
+/// Trial Phase
+
+/// Interchange
+• Purple Line: MG Road
+• Yellow Line: Jayadeva Hospital
+• Blue Line (upcoming): Nagawara
+• Cantonment Railway Station: Cantonment 
+
+/// Key Hubs 
+• Bengaluru Cantonment Railway Station
+• Shivajinagar Bus Stand
+• JP Nagar Commercial Hub
+• MG Road Business District
+• St. John's Hospital
+• Nagawara Residential Hub
+
+
+
+
+E. GREEN LINE 
+
+/// Stations 
+1. Madavara
+2. Chikkabidarakallu
+3. Manjunatha Nagar
+4. Nagasandra
+5. Dasarahalli
+6. Jalahalli
+7. Peenya Industry
+8. Peenya
+9. Goraguntepalya
+10. Yeshwanthpur
+11. Sandal Soap Factory
+12. Mahalakshmi
+13. Rajajinagar
+14. Kuvempu Road
+15. Srirampura
+16. Mantri Square Sampige Road
+17. Nadaprabhu Kempegowda (Majestic)
+18. Chickpete
+19. Krishna Rajendra (KR) Market
+20. National College
+21. Lalbagh
+22. South End Circle
+23. Jayanagara
+24. Rashtreeya Vidyalaya (RV) Road
+25. Banashankari
+26. Jaya Prakash Nagar
+27. Yelachenahalli
+28. Konanakunte Cross
+29. Doddakallasandra
+30. Vajrahalli
+31. Thalaghattapura
+32. Silk Institute 
+
+/// Actively Operational 
+
+/// Interchange
+• Purple Line: Majestic
+• Yellow Line: RV Road
+• Yeshwanthpur Railway Junction: Yeshwanthpur 
+
+/// Key Hubs 
+• Peenya Industrial Estate
+• Yeshwanthpur Railway Junction
+• BIEC Exhibition Centre
+• Malleshwaram Commercial Hub
+• KR Market Wholesale Hub
+• Bangalore University Campus 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

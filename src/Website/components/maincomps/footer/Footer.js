@@ -42,6 +42,7 @@ const Footer = () => {
                     <ul>
                         <a href="/contact"><li>Contact Us</li></a>
                         <a href="/aboutus"><li>About Us</li></a>
+                        <a href="/metro-guide"><li>Metro Guide</li></a>
                     </ul>
                 </div>
                 <div className={styles.footerNavBox}>
@@ -88,7 +89,7 @@ const Footer = () => {
                         <li>Contact No: 080-41287034</li>
                         <li>+91-9845540125 </li>
                         <li>+91-9632429387</li>
-                        <li><a href="http://www.pavithrajewels.com" target="_blank" rel="noopener noreferrer" style={{ color: "#000", textDecoration: "none",  textTransform: "lowercase"  }} >www.pavithrajewels.com</a> </li>
+                        <li><a href="http://www.pavithrajewels.com" target="_blank" rel="noopener noreferrer" style={{ color: "#000", textDecoration: "none", textTransform: "lowercase" }} >www.pavithrajewels.com</a> </li>
                     </ul>
                 </div>
             </div>
