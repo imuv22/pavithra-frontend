@@ -14,7 +14,7 @@ import Emptycart from './Website/pages/emptycart/Emptycart';
 import Offer from './Website/pages/Offer/Offer';
 import Checkout from './Website/pages/checkout/Checkout';
 import FAQ from './Website/pages/faq/FAQ';
-import MetroGuide from './Website/pages/metro/MetroGuide';
+// import MetroGuide from './Website/pages/metro/MetroGuide';
 import PaymentFailed from './Website/components/paymentfailed/PaymentFailed';
 import CouponPopup from './Website/components/couponpopup/CouponPopup';
 import Welcome from './Website/emailtemplates/wlecome/Welcome';
@@ -87,7 +87,7 @@ const App = () => {
         <Route path="/offer" element={<Offer />} />
         <Route path="/checkout" element={<Checkout />} />
         <Route path="/faq" element={<FAQ />} />
-        <Route path="/metro-guide" element={<MetroGuide />} />
+        {/* <Route path="/metro-guide" element={<MetroGuide />} /> */}
         <Route path="/thankyouPopup" element={<ThankyouPopup />} />
         <Route path="/paymentFailed" element={<PaymentFailed />} />
         <Route path="/loginwithmail" element={<LoginWithMail />} />

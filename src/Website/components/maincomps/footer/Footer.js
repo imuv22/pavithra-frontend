@@ -42,7 +42,7 @@ const Footer = () => {
                     <ul>
                         <a href="/contact"><li>Contact Us</li></a>
                         <a href="/aboutus"><li>About Us</li></a>
-                        <a href="/metro-guide"><li>Metro Guide</li></a>
+                        {/* <a href="/metro-guide"><li>Metro Guide</li></a> */}
                     </ul>
                 </div>
                 <div className={styles.footerNavBox}>
