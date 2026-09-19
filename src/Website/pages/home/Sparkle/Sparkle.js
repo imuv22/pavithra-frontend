@@ -25,7 +25,7 @@ const Sparkle = ({ offerbanner }) => {
         <div className={styles.imagetitle}>
           <h2>{offerbanner?.title}</h2>
           <p>{offerbanner?.subtitle}</p>
-          <div style={{ marginTop: 20, position: "relative", zIndex: 1000 }}>
+          <div style={{ marginTop: 20, position: "relative", zIndex: 10 }}>
             <Link to={offerbanner?.buttonLink} state={category} className={styles.btn1} style={{ cursor: "pointer" }}>
               {offerbanner?.buttonText}
             </Link>
