@@ -1,9 +1,33 @@
 import React from 'react'
 import { toast } from 'react-toastify'
 
+const normalizeToastText = (value) => {
+    if (value == null) {
+        return "";
+    }
+
+    if (React.isValidElement(value)) {
+        return value;
+    }
+
+    if (typeof value === "object") {
+        if (value.message) {
+            return normalizeToastText(value.message);
+        }
+
+        try {
+            return JSON.stringify(value);
+        } catch (error) {
+            return String(value);
+        }
+    }
+
+    return String(value);
+}
+
 class Toastify {
     success(title, desc) {
-        return toast.success(<Success title={title} desc={desc} />, {
+        return toast.success(<Success title={normalizeToastText(title)} desc={normalizeToastText(desc)} />, {
             icon: ({ theme, type }) => <img src="/assets/icons/success.svg" />
         })
     }
@@ -11,18 +35,18 @@ class Toastify {
     
 
     warning(title, desc) {
-        return toast.warning(<Warning title={title} desc={desc} />, {
+        return toast.warning(<Warning title={normalizeToastText(title)} desc={normalizeToastText(desc)} />, {
             icon: ({ theme, type }) => <img src="/assets/icons/warning.svg" />
         })
     }
 
     error(title, desc) {
-        return toast.error(<Error title={title} desc={desc} />, {
+        return toast.error(<Error title={normalizeToastText(title)} desc={normalizeToastText(desc)} />, {
             icon: ({ theme, type }) => <img src="/assets/icons/error.svg" />
         })
     }
     info(title, desc) {
-        return toast.info(<Info title={title} desc={desc} />, {
+        return toast.info(<Info title={normalizeToastText(title)} desc={normalizeToastText(desc)} />, {
             icon: ({ theme, type }) => <img src="/assets/icons/info.svg" />
         })
     }

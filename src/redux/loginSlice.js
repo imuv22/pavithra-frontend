@@ -125,14 +125,15 @@ export const loginWithPhone = createAsyncThunk('login', async (body, { rejectWit
         if (status === 200) {
                 dispatch(setLoading(false))
                 dispatch(setLogin(body))
-                Toastify.success(data.data);
+                Toastify.success(data?.data?.message || "OTP sent successfully");
                 // localStorage.setItem("token",data.data.token)
                  return status
         }
     } catch (err) {
         dispatch(setLoading(false))
-        Toastify.error(err.response.data.message);
-        return rejectWithValue(err.response.data.message || "'Something went wrong. Please try again later.'")
+        const message = err.response?.data?.message || "Something went wrong. Please try again later.";
+        Toastify.error(message);
+        return rejectWithValue(message)
     }
 }
 )
