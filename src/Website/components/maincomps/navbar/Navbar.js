@@ -81,6 +81,7 @@ const Navbar = ({ message, onClose }) => {
   };
 
   const menuRef = useRef(null);
+  const headerRef = useRef(null);
   const searchInputRef = useRef(null);
   const currencyDropdownRef = useRef(null);
 
@@ -286,13 +287,13 @@ const Navbar = ({ message, onClose }) => {
 
   return (
     <>
-      <div className={styles.navContainer}>
+      <div ref={headerRef} className={styles.navContainer}>
         <div className={styles.section}>
           <div className={styles.container}>
             <div className={styles.logo}>
               <div className={styles.menubar}>
                 {/*  <Menubar /> */}
-                <HamburgerMenu />
+                <HamburgerMenu headerRef={headerRef} />
               </div>
               <img src="/pavithrajewelslogo.png" alt="Logo" onClick={() => navigate('/')} />
             </div>

@@ -1,79 +1,142 @@
-import React, { useEffect, useState } from 'react';
-import styles from './hamburgerMenu.module.css';
-import styless from '../navbar/navbar.module.css';
-import { IoIosArrowDown } from "react-icons/io";
-import { useNavigate } from 'react-router-dom';
+import React, { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { IoIosArrowDown } from 'react-icons/io';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { getAppearances, getGoldRate } from '../../../../redux/homeSlice';
 import { setVisible } from '../../../../redux/authModelSlice';
 import Goldrate from '../../Goldrate/Goldrate';
+import styles from './hamburgerMenu.module.css';
 
-const HamburgerMenu = () => {
-
-    const navigate = useNavigate()
+const HamburgerMenu = ({ headerRef }) => {
+    const navigate = useNavigate();
+    const location = useLocation();
     const dispatch = useDispatch();
     const { goldRateData, appearanceData } = useSelector((state) => state.appearances);
-    const { subcategoriesByCategoryId } = useSelector((state) => state.products);
     const { isLoggedIn, user } = useSelector((state) => state.user);
     const categoriesData = appearanceData?.categories;
-
+    const menuId = useId();
+    const triggerRef = useRef(null);
+    const popupRef = useRef(null);
+    const focusOnOpenRef = useRef(false);
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [isPopupVisible, setIsPopupVisible] = useState(false);
-    const [isMobileView, setIsMobileView] = useState(false);
     const [activeCategory, setActiveCategory] = useState(null);
+    const [popupPosition, setPopupPosition] = useState(null);
 
-    useEffect(() => {
-        const checkIfMobile = () => {
-            setIsMobileView(window.innerWidth <= 896);
-        };
-
-        checkIfMobile();
-        window.addEventListener('resize', checkIfMobile);
-        return () => window.removeEventListener('resize', checkIfMobile);
-    }, []);
-
-    const closeMenu = () => {
+    const closeMenu = useCallback(() => {
         setIsMenuOpen(false);
         setActiveCategory(null);
+        setPopupPosition(null);
+        focusOnOpenRef.current = false;
+    }, []);
+
+    const openMenu = () => {
+        focusOnOpenRef.current = true;
+        setIsMenuOpen(true);
     };
 
-    const toggleMenu = () => {
-        if (isMenuOpen) {
-            closeMenu();
-        } else {
-            setIsMenuOpen(true);
+    useEffect(() => {
+        closeMenu();
+    }, [location, closeMenu]);
+
+    useLayoutEffect(() => {
+        if (!isMenuOpen) return;
+
+        const updatePosition = () => {
+            if (window.innerWidth > 1180) {
+                closeMenu();
+                return;
+            }
+
+            const header = headerRef.current;
+            const trigger = triggerRef.current;
+            if (!header || !trigger) return;
+
+            const viewport = window.visualViewport;
+            const viewportLeft = viewport?.offsetLeft || 0;
+            const viewportTop = viewport?.offsetTop || 0;
+            const viewportWidth = viewport?.width || document.documentElement.clientWidth;
+            const viewportHeight = viewport?.height || window.innerHeight;
+            const width = Math.min(288, Math.max(0, viewportWidth - 24));
+            const top = Math.max(header.getBoundingClientRect().bottom + 8, viewportTop + 12);
+            const left = Math.min(
+                Math.max(trigger.getBoundingClientRect().left, viewportLeft + 12),
+                viewportLeft + viewportWidth - width - 12
+            );
+            const maxHeight = Math.max(0, viewportTop + viewportHeight - top - 12);
+
+            setPopupPosition((previous) => {
+                if (previous?.top === top && previous?.left === left &&
+                    previous?.width === width && previous?.maxHeight === maxHeight) {
+                    return previous;
+                }
+                return { top, left, width, maxHeight };
+            });
+        };
+
+        updatePosition();
+        const observer = new ResizeObserver(updatePosition);
+        if (headerRef.current) observer.observe(headerRef.current);
+        window.addEventListener('resize', updatePosition);
+        window.addEventListener('scroll', updatePosition, true);
+        window.visualViewport?.addEventListener('resize', updatePosition);
+        window.visualViewport?.addEventListener('scroll', updatePosition);
+
+        return () => {
+            observer.disconnect();
+            window.removeEventListener('resize', updatePosition);
+            window.removeEventListener('scroll', updatePosition, true);
+            window.visualViewport?.removeEventListener('resize', updatePosition);
+            window.visualViewport?.removeEventListener('scroll', updatePosition);
+        };
+    }, [isMenuOpen, headerRef, closeMenu]);
+
+    useLayoutEffect(() => {
+        if (isMenuOpen && popupPosition && focusOnOpenRef.current) {
+            popupRef.current?.querySelector('a, button')?.focus({ preventScroll: true });
+            focusOnOpenRef.current = false;
         }
-    };
+    }, [isMenuOpen, popupPosition]);
 
-    const handleCategoryInteraction = (categoryId) => {
-        if (isMobileView) {
-            setActiveCategory(activeCategory === categoryId ? null : categoryId);
-        } else {
-            setActiveCategory(categoryId);
-        }
-    };
+    useEffect(() => {
+        if (!isMenuOpen) return;
 
-    const handleCategoryLeave = () => {
-        if (!isMobileView) {
-            setActiveCategory(null);
-        }
-    };
+        const handleOutsideInteraction = (event) => {
+            if (!popupRef.current?.contains(event.target) &&
+                !triggerRef.current?.contains(event.target)) {
+                closeMenu();
+            }
+        };
+        const handleKeyDown = (event) => {
+            if (event.key === 'Escape') {
+                event.preventDefault();
+                closeMenu();
+                triggerRef.current?.focus({ preventScroll: true });
+            }
+        };
 
-    const handleWishlistClick = () => {
+        document.addEventListener('pointerdown', handleOutsideInteraction);
+        document.addEventListener('focusin', handleOutsideInteraction);
+        document.addEventListener('keydown', handleKeyDown);
+        return () => {
+            document.removeEventListener('pointerdown', handleOutsideInteraction);
+            document.removeEventListener('focusin', handleOutsideInteraction);
+            document.removeEventListener('keydown', handleKeyDown);
+        };
+    }, [isMenuOpen, closeMenu]);
+
+    useEffect(() => {
+        dispatch(getGoldRate());
+        dispatch(getAppearances());
+    }, [dispatch]);
+
+    const handleAccountNavigation = (destination) => {
+        closeMenu();
         if (!isLoggedIn) {
             dispatch(setVisible('signin'));
         } else {
-            closeMenu();
-            navigate('/wishlist');
-        }
-    };
-
-    const handleCartClick = () => {
-        if (!isLoggedIn) {
-            dispatch(setVisible('signin'));
-        } else {
-            closeMenu();
-            navigate('/cart');
+            navigate(destination);
         }
     };
 
@@ -82,151 +145,113 @@ const HamburgerMenu = () => {
         setIsPopupVisible(true);
     };
 
-    const handleGoldrateClose = () => {
-        setIsPopupVisible(false);
-    };
-
-    useEffect(() => {
-        dispatch(getGoldRate())
-    }, [dispatch])
-
-    useEffect(() => {
-        dispatch(getAppearances())
-    }, [dispatch])
-
     return (
         <div className={styles.hamburgerContainer}>
-            {/* Hamburger icon */}
-            <div className={`${styles.hamburgerIcon} ${isMenuOpen ? styles.open : ''}`} onClick={toggleMenu}>
-                <div className={styles.bar}></div>
-                <div className={styles.bar}></div>
-                <div className={styles.bar}></div>
-            </div>
+            <button
+                ref={triggerRef}
+                type="button"
+                className={`${styles.hamburgerIcon} ${isMenuOpen ? styles.open : ''}`}
+                aria-label={isMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+                aria-expanded={isMenuOpen}
+                aria-controls={isMenuOpen ? menuId : undefined}
+                onClick={isMenuOpen ? closeMenu : openMenu}
+                onKeyDown={(event) => {
+                    if (event.key === 'ArrowDown') {
+                        event.preventDefault();
+                        if (isMenuOpen) {
+                            popupRef.current?.querySelector('a, button')?.focus();
+                        } else {
+                            openMenu();
+                        }
+                    }
+                }}
+            >
+                <span className={styles.iconBars} aria-hidden="true">
+                    <span className={styles.bar} />
+                    <span className={styles.bar} />
+                    <span className={styles.bar} />
+                </span>
+            </button>
 
-            {/* Navigation menu */}
-            <nav className={`${styles.navMenu} ${isMenuOpen ? styles.open : ''}`}>
-                <div className={styles.section2}>
-                    <div className={styles.container2}>
-                        <div className={styles.menu}>
-                            <div className={styless.dropdownTrigger}
-                                onClick={() => {
-                                    navigate('/');
-                                    closeMenu();
-                                }}>HOME
-                            </div>
+            {isMenuOpen && popupPosition && createPortal(
+                <nav
+                    id={menuId}
+                    ref={popupRef}
+                    className={styles.navMenu}
+                    style={popupPosition}
+                    aria-label="Main navigation"
+                >
+                    <Link className={styles.menuItem} to="/" onClick={closeMenu}>Home</Link>
 
-                            {categoriesData?.map((category) => {
-                                const subcategories = subcategoriesByCategoryId[category._id] || [];
-                                return (
-                                    <div key={category._id}
-                                        className={styless.dropdownContainer}
-                                        onMouseEnter={!isMobileView ? () => handleCategoryInteraction(category._id) : undefined}
-                                        onMouseLeave={!isMobileView ? handleCategoryLeave : undefined}>
-                                        <div
-                                            className={styles.dropdownTrigger}
-                                            onClick={() => {
-                                                if (category?.subcategories?.length === 0 ||
-                                                    (isMobileView && activeCategory !== category._id)) {
-                                                    closeMenu();
-                                                    navigate(`/product/${category?._id}`, { state: category?.name });
-                                                } else if (isMobileView) {
-                                                    handleCategoryInteraction(category._id);
-                                                }
-                                            }}
+                    {categoriesData?.map((category) => {
+                        const expanded = activeCategory === category._id;
+                        const subcategoryId = `${menuId}-${category._id}`;
+                        return (
+                            <div key={category._id}>
+                                <div className={styles.categoryRow}>
+                                    <Link
+                                        className={styles.menuItem}
+                                        to={`/product/${category._id}`}
+                                        state={category.name}
+                                        onClick={closeMenu}
+                                    >
+                                        {category.name}
+                                    </Link>
+                                    {category.subcategories?.length > 0 && (
+                                        <button
+                                            type="button"
+                                            className={styles.categoryToggle}
+                                            aria-label={`${expanded ? 'Collapse' : 'Expand'} ${category.name} subcategories`}
+                                            aria-expanded={expanded}
+                                            aria-controls={subcategoryId}
+                                            onClick={() => setActiveCategory(expanded ? null : category._id)}
                                         >
-                                            {category?.name} {category?.subcategories?.length > 0 && (
-                                                <span
-                                                    onClick={(e) => {
-                                                        if (isMobileView) {
-                                                            e.stopPropagation();
-                                                            handleCategoryInteraction(category._id);
-                                                        }
-                                                    }}
-                                                ><IoIosArrowDown className={styless.dropdownIcon} /></span>
-                                            )}
-                                        </div>
-
-                                        {(activeCategory === category._id) && category?.subcategories?.length > 0 && (
-                                            <div
-                                                className={styless.dropdownMenu}
-                                                onMouseEnter={!isMobileView ? () => handleCategoryInteraction(category._id) : undefined}
-                                                onMouseLeave={!isMobileView ? handleCategoryLeave : undefined}
+                                            <IoIosArrowDown aria-hidden="true" />
+                                        </button>
+                                    )}
+                                </div>
+                                {category.subcategories?.length > 0 && (
+                                    <div id={subcategoryId} className={styles.subcategories} hidden={!expanded}>
+                                        {category.subcategories.map((subCategory) => (
+                                            <Link
+                                                key={subCategory._id}
+                                                className={styles.subcategoryItem}
+                                                to={`/productsWithSubCategory/${subCategory._id}`}
+                                                state={category}
+                                                onClick={closeMenu}
                                             >
-                                                {category?.subcategories?.map((subCategory) => (
-                                                    <div
-                                                        key={subCategory._id}
-                                                        className={styless.dropdownItem}
-                                                        onClick={() => {
-                                                            closeMenu();
-                                                            navigate(`/productsWithSubCategory/${subCategory?._id}`, { state: category });
-                                                        }}
-                                                    >
-                                                        {subCategory?.name}
-                                                    </div>
-                                                ))}
-                                            </div>
-                                        )}
+                                                {subCategory.name}
+                                            </Link>
+                                        ))}
                                     </div>
-                                )
-                            })}
-
-                            {/* WISHLIST */}
-                            <div className={styless.dropdownTrigger}
-                                onClick={handleWishlistClick}
-                                style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                WISHLIST
-                                {user?.unreadWishlistCount > 0 && (
-                                    <span style={{
-                                        background: 'red',
-                                        color: 'white',
-                                        fontSize: '11px',
-                                        borderRadius: '50%',
-                                        minWidth: '18px',
-                                        minHeight: '18px',
-                                        display: 'flex',
-                                        justifyContent: 'center',
-                                        alignItems: 'center',
-                                        padding: '2px',
-                                        fontWeight: 'bold'
-                                    }}>
-                                        {user?.unreadWishlistCount}
-                                    </span>
                                 )}
                             </div>
+                        );
+                    })}
 
-                            {/* CART */}
-                            <div className={styless.dropdownTrigger}
-                                onClick={handleCartClick}
-                                style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                CART
-                                {user?.unreadCartCount > 0 && (
-                                    <span style={{
-                                        background: 'red',
-                                        color: 'white',
-                                        fontSize: '11px',
-                                        borderRadius: '50%',
-                                        minWidth: '18px',
-                                        minHeight: '18px',
-                                        display: 'flex',
-                                        justifyContent: 'center',
-                                        alignItems: 'center',
-                                        padding: '2px',
-                                        fontWeight: 'bold'
-                                    }}>
-                                        {user?.unreadCartCount}
-                                    </span>
-                                )}
-                            </div>
-                        </div>
-
-                        <div className={styless.timer} style={{ marginTop: '20px', marginLeft: '-32px', fontWeight: 700 }} onClick={handleGoldrateClick}>
-                            <span>TODAY'S GOLD RATE</span>
-                        </div>
+                    <div className={styles.accountActions}>
+                        <button type="button" className={styles.menuItem} onClick={() => handleAccountNavigation('/wishlist')}>
+                            Wishlist
+                            {user?.unreadWishlistCount > 0 && (
+                                <span className={styles.badge}>{user.unreadWishlistCount}</span>
+                            )}
+                        </button>
+                        <button type="button" className={styles.menuItem} onClick={() => handleAccountNavigation('/cart')}>
+                            Cart
+                            {user?.unreadCartCount > 0 && (
+                                <span className={styles.badge}>{user.unreadCartCount}</span>
+                            )}
+                        </button>
                     </div>
-                </div>
-            </nav>
+
+                    <button type="button" className={`${styles.menuItem} ${styles.goldRate}`} onClick={handleGoldrateClick}>
+                        Today's Gold Rate
+                    </button>
+                </nav>,
+                document.body
+            )}
             {isPopupVisible && (
-                <Goldrate onClose={handleGoldrateClose} goldRateData={goldRateData} />
+                <Goldrate onClose={() => setIsPopupVisible(false)} goldRateData={goldRateData} />
             )}
         </div>
     );

@@ -492,14 +492,6 @@
     object-fit: contain;
   }
 
-  .section2 {
-    display: none;
-  }
-
-  .menubar {
-    display: block;
-  }
-
   .container {
     width: 100%;
     height: 60px;
@@ -641,18 +633,13 @@
   background: #555;
 }
 
-/* Hide wishlist and cart icons on mobile */
-@media (max-width: 768px) {
-
-  .icon2,
-  .icon3 {
-    display: none;
-  }
-}
-
-/* Hide wishlist and cart icons on tablets and mobile */
+/* Switch to hamburger navigation when wishlist and cart icons are hidden */
 @media (max-width: 1180px) {
+  .menubar {
+    display: block;
+  }
 
+  .section2,
   .icon2,
   .icon3 {
     display: none;
