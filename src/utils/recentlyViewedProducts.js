@@ -82,12 +82,15 @@ export const normalizeRecentlyViewedProduct = (product) => {
         return null;
     }
 
+    const totalPrice = Number(product.totalPrice);
+    const sellingPrice = Number(product.sellingPrice);
+
     return {
         id,
         name: product.name || product.productName || "Unknown",
         image: getProductImageUrl(product),
-        totalPrice: product.totalPrice || 0,
-        sellingPrice: product.sellingPrice || 0,
+        totalPrice: Number.isFinite(totalPrice) ? Math.trunc(totalPrice) : 0,
+        sellingPrice: Number.isFinite(sellingPrice) ? Math.trunc(sellingPrice) : 0,
     };
 };
 

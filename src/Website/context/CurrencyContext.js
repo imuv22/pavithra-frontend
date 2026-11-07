@@ -181,8 +181,10 @@ export const CurrencyProvider = ({ children }) => {
       locale = "en-US"; // USA - 2,529,034.71
     }
 
+    const fractionDigits = selectedCountry.currency === 'INR' && Number.isInteger(convertedPrice) ? 0 : 2;
+
     return `${symbol} ${convertedPrice.toLocaleString(locale, {
-      minimumFractionDigits: 2,
+      minimumFractionDigits: fractionDigits,
       maximumFractionDigits: 2
     })}`;
   };

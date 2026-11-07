@@ -30,6 +30,10 @@ import DeleteModal from "../../../Dashboard/components/deleteAddress/DeleteAddre
 import { Delete } from "@mui/icons-material";
 import { deleteBillingAddress } from "../../../redux/userSlice";
 
+const formatINRAmount = (amount) => amount?.toLocaleString("en-IN", {
+    minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
+    maximumFractionDigits: 2
+});
 
 const Checkout = () => {
     const dispatch = useDispatch();
@@ -1662,12 +1666,12 @@ const Checkout = () => {
                         {priceFromCart !== 0 ? (
                             <div className={styles.summaryItem}>
                                 <span className={styles.priceText}>Price</span>
-                                <span className={styles.priceText}>₹ {priceFromCart?.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                                <span className={styles.priceText}>₹ {formatINRAmount(priceFromCart)}</span>
                             </div>
                         ) : (
                             <div className={styles.summaryItem}>
                                 <span className={styles.priceText}>{selectedValue === 'Ad Paid' ? "Total Price" : "Price"}</span>
-                                <span className={styles.priceText}>₹ {(item?.state?.totalPrice * quantity)?.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                                <span className={styles.priceText}>₹ {formatINRAmount(item?.state?.totalPrice * quantity)}</span>
                             </div>
                         )}
                         {item?.state?.mrpdiscount === 0 ? (
@@ -1675,7 +1679,7 @@ const Checkout = () => {
                         ) : (
                             <div className={styles.summaryItem}>
                                 <span className={styles.priceText}>Discount</span>
-                                <span className={styles.priceText}>₹ {(item?.state?.mrpdiscount * quantity)?.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                                <span className={styles.priceText}>₹ {formatINRAmount(item?.state?.mrpdiscount * quantity)}</span>
                             </div>
                         )}
                         {/* <div className={styles.summaryItem}>
@@ -1692,12 +1696,12 @@ const Checkout = () => {
                         {grandTotalFromCart !== 0 ? (
                             <div className={styles.summaryTotal} >
                                 <span className={styles.priceText}>Total Price</span>
-                                <span className={styles.priceText} style={{ fontWeight: '600' }}>₹ {grandTotalFromCart?.toLocaleString("en-IN")}</span>
+                                <span className={styles.priceText} style={{ fontWeight: '600' }}>₹ {formatINRAmount(grandTotalFromCart)}</span>
                             </div>
                         ) : (
                             <div className={styles.summaryTotal} >
                                 <span className={styles.priceText}>{selectedValue === 'Ad Paid' ? "Advance Payment" : "Total Price"}</span>
-                                <span className={styles.priceText} style={{ fontWeight: '600' }}>₹ {appliedCouponPrice?.toLocaleString("en-IN")}</span>
+                                <span className={styles.priceText} style={{ fontWeight: '600' }}>₹ {formatINRAmount(appliedCouponPrice)}</span>
                             </div>
                         )}
                     </div>
