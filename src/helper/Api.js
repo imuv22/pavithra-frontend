@@ -22,6 +22,9 @@ class Api {
     }
 
 
+
+    
+
     init = (type) => {
 
         let headers;
