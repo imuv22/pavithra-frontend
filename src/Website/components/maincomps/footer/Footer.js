@@ -101,14 +101,22 @@ const Footer = () => {
                 <a href="https://www.instagram.com/pavithra_jewels?igsh=NzZ5c2xscmdvenZ2&utm_source=qr" target="_blank" rel="noopener noreferrer">
                     <img src='/Instagram_icon.png' alt='instagram' />
                 </a>
-                <img src='/frame.png'
-                    onClick={() =>
-                        window.open(
-                            "https://www.google.com/maps/place/PAVITHRA+JEWELS/@12.985862,77.537084,14z/data=!4m6!3m5!1s0x3bae3dc069250789:0x735c09fe44e27e5a!8m2!3d12.9858624!4d77.5370835!16s%2Fg%2F124t32q14?hl=en&entry=ttu&g_ep=EgoyMDI1MDcyMS4wIKXMDSoASAFQAw%3D%3D",
-                            "_blank"
-                        )
-                    }
-                />
+              <a
+    href="https://www.google.com/maps/place/PAVITHRA+JEWELS/@12.985862,77.537084,14z/data=!4m6!3m5!1s0x3bae3dc069250789:0x735c09fe44e27e5a!8m2!3d12.9858624!4d77.5370835!16s%2Fg%2F124t32q14?hl=en&entry=ttu&g_ep=EgoyMDI1MDcyMS4wIKXMDSoASAFQAw%3D%3D"
+    target="_blank"
+    rel="noopener noreferrer"
+>
+<img
+    src="/pavithra_jewels_google_maps_qr.png"
+    alt="Scan to find Pavithra Jewels on Google Maps"
+    style={{
+        width: "170px",
+        height: "100px",
+        objectFit: "contain",
+        cursor: "pointer"
+    }}
+/>
+</a>
             </div>
 
             <div className={styles.footerfoot}>

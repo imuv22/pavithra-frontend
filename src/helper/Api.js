@@ -148,8 +148,15 @@ class Api {
     }
 
     //Products
-    getAllProductsByCategory = (data) => {
-        return this.init().get(`/user/product/getproductbycategory/${data}`)
+    // page & limit are OPTIONAL. Without them it works exactly as before
+    // (returns all products). With them, only that page is fetched, e.g.
+    // api.getAllProductsByCategory(categoryId, 1, 20)
+    // The total number of products is in response.headers['x-total-count'].
+    getAllProductsByCategory = (data, page, limit) => {
+        return this.init().get(
+            `/user/product/getproductbycategory/${data}`,
+            page && limit ? { params: { page, limit } } : undefined
+        )
     }
     getAllProductsById = (data) => {
         return this.init().get(`/user/product/getproductbyid/${data}`)
