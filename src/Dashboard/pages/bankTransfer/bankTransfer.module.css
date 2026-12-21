@@ -1,0 +1,308 @@
+.page {
+    display: flex;
+    justify-content: center;
+    padding: 40px 16px 60px;
+    font-family: 'Karla', sans-serif;
+}
+
+.card {
+    width: 100%;
+    max-width: 560px;
+    background: #ffffff;
+    border: 1px solid #e6e6e6;
+    border-radius: 14px;
+    padding: 24px;
+    box-sizing: border-box;
+}
+
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 14px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid #ececec;
+}
+
+.title {
+    margin: 0;
+    font-size: 20px;
+    color: #000000;
+    text-align: center;
+}
+
+.backBtn {
+    background: none;
+    border: none;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    color: #3c4242;
+    min-width: 60px;
+    text-align: left;
+}
+
+.backBtn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.headerSpacer {
+    min-width: 60px;
+}
+
+.amountBox {
+    display: flex;
+    flex-direction: column;
+    background: #1a1a1a;
+    border-radius: 14px;
+    padding: 18px;
+    margin-bottom: 16px;
+}
+
+.amountLabel {
+    font-size: 11px;
+    font-weight: 700;
+    color: #c9c9c9;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+}
+
+.amountValue {
+    font-size: 26px;
+    font-weight: 800;
+    color: #ffffff;
+}
+
+.amountHint {
+    font-size: 12px;
+    color: #c9c9c9;
+    margin-top: 4px;
+}
+
+.intro {
+    font-size: 14px;
+    color: #6b6b6b;
+    line-height: 20px;
+    margin: 0 0 16px;
+}
+
+.stateBox {
+    background: #fbf1e1;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 24px;
+    text-align: center;
+    font-size: 14px;
+    color: #111111;
+}
+
+.retryBtn {
+    margin-top: 10px;
+    padding: 10px 24px;
+    border: none;
+    border-radius: 8px;
+    background: #1a1a1a;
+    color: #ffffff;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.bankCard {
+    background: #fbf1e1;
+    border-radius: 12px;
+    padding: 8px 16px;
+    margin-bottom: 24px;
+}
+
+.detailRow {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+}
+
+.detailRowBorder {
+    border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.detailLabel {
+    font-size: 10px;
+    font-weight: 700;
+    color: #6b6b6b;
+    letter-spacing: 0.5px;
+    margin-bottom: 2px;
+}
+
+.detailValue {
+    font-size: 14px;
+    font-weight: 700;
+    color: #000000;
+    word-break: break-all;
+}
+
+.copyBtn {
+    background: none;
+    border: none;
+    color: #fe671f;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.sectionTitle {
+    font-size: 18px;
+    color: #000000;
+    margin: 0 0 12px;
+}
+
+.stepRow {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.stepNumber {
+    min-width: 18px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #fe671f;
+}
+
+.stepText {
+    font-size: 14px;
+    color: #111111;
+    line-height: 20px;
+}
+
+.cta {
+    width: 100%;
+    margin-top: 20px;
+    padding: 15px;
+    border: none;
+    border-radius: 12px;
+    background: #1a1a1a;
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.cta:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.amountBanner {
+    display: flex;
+    flex-direction: column;
+    background: #fbead2;
+    border-left: 4px solid #fe671f;
+    border-radius: 6px;
+    padding: 12px 14px;
+    margin-bottom: 20px;
+}
+
+.amountBannerLabel {
+    font-size: 12px;
+    color: #6b6b6b;
+    margin-bottom: 3px;
+}
+
+.amountBannerText {
+    font-size: 20px;
+    font-weight: 800;
+    color: #000000;
+}
+
+.uploadBox {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    border: 1px dashed #c8c8c8;
+    border-radius: 12px;
+    padding: 36px 12px;
+    margin-bottom: 16px;
+    cursor: pointer;
+}
+
+.uploadTitle {
+    font-size: 15px;
+    font-weight: 700;
+    color: #000000;
+}
+
+.uploadSub {
+    font-size: 12px;
+    color: #6b6b6b;
+    margin-top: 2px;
+}
+
+.previewBox {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #fbead2;
+    border-radius: 12px;
+    padding: 20px 12px;
+    margin-bottom: 12px;
+}
+
+.previewImg {
+    max-width: 100%;
+    max-height: 220px;
+    object-fit: contain;
+}
+
+.pdfIcon {
+    font-size: 22px;
+    font-weight: 800;
+    color: #fe671f;
+}
+
+.fileRow {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.fileName {
+    font-size: 14px;
+    color: #111111;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    margin-right: 10px;
+}
+
+.replace {
+    font-size: 13px;
+    font-weight: 700;
+    color: #fe671f;
+    cursor: pointer;
+}
+
+.fieldLabel {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    color: #111111;
+    margin-bottom: 8px;
+}
+
+.input {
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid #d4d4d4;
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-size: 14px;
+    font-family: 'Karla', sans-serif;
+    margin-bottom: 18px;
+}
+
+.textarea {
+    min-height: 90px;
+    resize: vertical;
+}

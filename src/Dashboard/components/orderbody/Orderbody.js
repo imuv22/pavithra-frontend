@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Box, Button, Menu, Typography, RadioGroup, FormControlLabel, Radio, CircularProgress } from '@mui/material';
 import styles from './orderbody.module.css';
 import ReviewPopup from '../reviewpopup/ReviewPopup';
@@ -6,11 +6,45 @@ import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { formatedate } from '../../../helper/utils';
 import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
+import { useCurrency } from '../../../Website/context/CurrencyContext';
+import api from '../../../helper/Api';
+import { formatOrderAmount, getOrderCurrencyCountry, getOrderDeliveryCountryName } from '../../../helper/currency';
 
 const Orderbody = ({ sort, setSort }) => {
 
     const [isPopupVisible, setIsPopupVisible] = useState(false);
     const { orders, isLoading, pagination } = useSelector(state => state.orders);
+
+    // Same as the app: each order is shown in the currency of its own delivery
+    // country, converted from INR with the live exchange rates.
+    const { exchangeRates } = useCurrency();
+
+    // The order list may not include the delivery address, so read it
+    // from the order details for those orders.
+    const [detailsById, setDetailsById] = useState({});
+
+    useEffect(() => {
+        let active = true;
+
+        (orders || [])
+            .filter((order) => !getOrderDeliveryCountryName(order))
+            .forEach(async (order) => {
+                try {
+                    const response = await api.getOrderDetails(order._id);
+                    const details = response?.data?.data?.data;
+
+                    if (active && details) {
+                        setDetailsById((prev) => ({ ...prev, [order._id]: details }));
+                    }
+                } catch (error) {
+                    console.log('[ORDER CURRENCY]', error);
+                }
+            });
+
+        return () => {
+            active = false;
+        };
+    }, [orders]);
 
     const navigate = useNavigate();
 
@@ -108,6 +142,21 @@ const Orderbody = ({ sort, setSort }) => {
                 {orders?.length > 0 ?
                     <>
                         {orders?.map((i, index) => {
+                            // The order's own currency (from its delivery country)
+                            const currencyCountry = getOrderCurrencyCountry(detailsById[i?._id] || i);
+
+                            const amount = formatOrderAmount(
+                                i?.grandTotal ?? i?.amount ?? i?.total ?? 0,
+                                currencyCountry,
+                                exchangeRates
+                            );
+
+                            const originalPrice = Number(i?.total) + Number(i?.discount);
+                            const hasDiscount =
+                                i?.discount !== 0 &&
+                                Number.isFinite(Number(i?.discount)) &&
+                                Number.isFinite(originalPrice);
+
                             return (
                                 <div className={styles.container} key={i?._id} onClick={() => navigate(`/orderDetails/${i._id}`)} style={{ cursor: 'pointer' }}>
                                     <div style={{
@@ -173,10 +222,10 @@ const Orderbody = ({ sort, setSort }) => {
                                                             fontWeight: 600
                                                         }}
                                                     >
-                                                        ₹ {i?.grandTotal?.toLocaleString("en-IN")}
+                                                        {amount}
                                                     </Typography>
 
-                                                    {i?.discount !== 0 && (
+                                                    {hasDiscount && (
                                                         <Typography
                                                             sx={{
                                                                 textDecoration: 'line-through',
@@ -184,7 +233,7 @@ const Orderbody = ({ sort, setSort }) => {
                                                                 fontSize: { xs: '12px', sm: '14px' },
                                                             }}
                                                         >
-                                                            ₹ {(i?.total + i?.discount)?.toLocaleString("en-IN")}
+                                                            {formatOrderAmount(originalPrice, currencyCountry, exchangeRates)}
                                                         </Typography>
                                                     )}
                                                 </Box>

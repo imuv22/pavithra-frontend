@@ -528,11 +528,19 @@
 .paymentBackground {
     background-color: #fdf9f8;
     width: 100%;
-    padding: 20px 0px 0px 0px;
-    height: fit-content;
+    padding: 20px 0 24px 0;
+    height: auto;          /* not fit-content / fixed height */
+    overflow: visible;     /* don't clip the last option */
+    box-sizing: border-box;
     border-radius: 10px;
     margin-top: 10px;
 }
+
+/* extra gap under the last option (Bank Transfer) */
+.paymentBackground > *:last-child {
+    margin-bottom: 8px;
+}
+
 
 .addressIcons {
     display: flex;

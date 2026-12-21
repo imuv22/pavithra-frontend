@@ -236,6 +236,27 @@ class Api {
         return this.init().post('/user/payPendingAmountHdfc', data)
     }
 
+    // Bank transfer (existing)
+    getBankTransferDetails = () =>
+        this.init().get('/user/bank-transfer/details');
+
+    createBankTransferOrder = (data) =>
+        this.init().post('/user/bank-transfer/orders', data);
+
+    // Bank transfer (used by Website/pages/bankTransfer/BankTransfer.js)
+    getBankDetails = () => {
+        return this.init().get('/user/bank-transfer/details')
+    }
+    submitBankTransferOrder = (data) => {
+        return this.init().post('/user/bank-transfer/orders', data)
+    }
+    resubmitBankTransfer = (id, data) => {
+        return this.init().patch(`/user/bank-transfer/orders/${id}/resubmit`, data)
+    }
+    submitRemainingBankTransfer = (id, data) => {
+        return this.init().post(`/user/orders/${id}/remaining-payment/bank-transfer`, data)
+    }
+
     //orders--------------------------------------------------------------
     //-----------------------------
 

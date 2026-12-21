@@ -11,6 +11,37 @@ import api from '../../../helper/Api';
 import Toastify from '../../../helper/Toastify';
 import { styled } from "@mui/system";
 import CheckIcon from "@mui/icons-material/Check";
+import { useCurrency } from '../../../Website/context/CurrencyContext';
+import { formatOrderAmount, getOrderCurrencyCountry } from '../../../helper/currency';
+
+// ---------- Tracking status helpers (match the app's labels) ----------
+// Edit the labels here so they match exactly what the app displays.
+const STATUS_LABELS = {
+    NEW: 'Order received',
+    PROCESSING: 'Processing',
+    PACKED: 'Packed',
+    SHIPPED: 'Shipped',
+    OUT_FOR_DELIVERY: 'Out for delivery',
+    DELIVERED: 'Delivered',
+};
+
+// Unknown statuses show a readable version of their own name instead of "Delivered"
+const getStatusLabel = (name) => {
+    if (!name) return '';
+    if (STATUS_LABELS[name]) return STATUS_LABELS[name];
+    const readable = String(name).replace(/_/g, ' ').toLowerCase();
+    return readable.charAt(0).toUpperCase() + readable.slice(1);
+};
+
+// Remove repeated statuses, keeping the first entry of each
+const getUniqueStatuses = (statusArr = []) => {
+    const seen = new Set();
+    return (statusArr || []).filter((s) => {
+        if (seen.has(s.name)) return false;
+        seen.add(s.name);
+        return true;
+    });
+};
 
 // Custom Connector
 const CustomConnector = styled(StepConnector)(({ theme }) => ({
@@ -30,13 +61,10 @@ const CustomConnector = styled(StepConnector)(({ theme }) => ({
         marginTop: "6px",
         [theme.breakpoints.down("sm")]: {
             borderTopWidth: 4,
-            borderColor: "#000 !important", // or "#000" or with !important if needed
+            borderColor: "#000 !important",
         },
     },
 }));
-
-
-
 
 // Custom Step Icon
 const CustomStepIcon = ({ active, completed, icon }) => {
@@ -76,6 +104,23 @@ const OrderDetails = () => {
     const dispatch = useDispatch()
     const navigate = useNavigate()
     const [selectedProduct, setSelectedProduct] = useState(null)
+
+    // Show every amount in the currency of the delivery country chosen while ordering
+    // (converted from INR with the live exchange rates, same as the Orders list).
+    const { exchangeRates } = useCurrency();
+    const currencyCountry = orderData ? getOrderCurrencyCountry(orderData) : undefined;
+    const fmt = (amount) => {
+        const n = Number(amount) || 0;
+        let out = '';
+        try {
+            out = formatOrderAmount(n, currencyCountry, exchangeRates);
+        } catch (err) {
+            console.error('formatOrderAmount failed:', err);
+        }
+        // formatOrderAmount returns '--' while rates are missing; fall back to INR so an amount is never blank
+        return out && out !== '--' ? out : `₹ ${n.toLocaleString('en-IN')}`;
+    };
+    console.log('currency debug:', { currencyCountry, exchangeRates, shipping: orderData?.shippingAddress, billing: orderData?.billingAddress });
 
     const totalPriceAfterDiscount = orderData?.total + orderData?.discount;
 
@@ -193,7 +238,7 @@ const OrderDetails = () => {
             const { paymentUrl, order } = paymentResponse.data;
             console.log('paymentResponse.data.data', paymentResponse.data);
 
-            // 🔁 Redirect to HDFC payment gateway
+            // Redirect to HDFC payment gateway
             if (paymentUrl) {
                 window.location.href = paymentUrl;
             } else {
@@ -210,16 +255,32 @@ const OrderDetails = () => {
         }
     };
 
-    const steps = [
-        { label: "Order received", status: "NEW" },
-        { label: "Processing", status: "PROCESSING" },
-        { label: "Shipped", status: "SHIPPED" },
-        { label: "Delivered", status: "DELIVERED" }
-    ];
-
-
     const totalAdvancePayment = orderData?.products?.reduce((sum, item) => sum + (item.adPaymentAmount || 0), 0)
     const totalPendingAmount = orderData?.products?.reduce((sum, item) => sum + (item.pendingAmount || 0), 0)
+
+    // ----- bank transfer helpers -----
+    const bankTransfer = orderData?.bankTransfer;
+    const isBankTransfer = orderData?.payment?.method === 'BANK_TRANSFER';
+    const btStatus = bankTransfer?.verificationStatus;
+    // advance not verified yet -> nothing is paid, so don't offer "pay pending"
+    const awaitingBankVerification = isBankTransfer && btStatus !== 'VERIFIED';
+    const hasPendingReceipt = (orderData?.remainingPayments || []).some(
+        (r) => r.status === 'PENDING_VERIFICATION'
+    );
+    const paymentMethodLabel =
+        orderData?.payment?.method === 'HDFC' ? 'HDFC'
+            : isBankTransfer ? 'Bank Transfer'
+                : orderData?.payment?.method === 'INTERNATIONAL_WIRE' ? 'International Wire'
+                    : 'razorpay';
+
+    const goBankTransferRemaining = (amount) => {
+        navigate('/bankTransfer', { state: { mode: 'remaining', orderId: id, amount } });
+    };
+    const goBankTransferResubmit = () => {
+        navigate('/bankTransfer', {
+            state: { mode: 'resubmit', orderId: id, amount: bankTransfer?.amountExpected || orderData?.grandTotal },
+        });
+    };
 
 
 
@@ -243,11 +304,12 @@ const OrderDetails = () => {
 
 
                     <div className={styles.profilebodyContent}>
-                        {orderData?.products?.map((product, index) => {
-                            const arr = product?.status;
+                        {orderData?.products?.map((product, productIndex) => {
+                            // De-duplicated tracking steps (each status shown once)
+                            const arr = getUniqueStatuses(product?.status);
                             const lastValue = arr?.at(-1);
                             return (
-                                <>
+                                <React.Fragment key={product?._id || productIndex}>
                                     <div className={styles.container} style={{ cursor: "pointer" }} onClick={() => navigate(`/prodDescription/${product.productId?._id}`)}>
                                         <div style={{
                                             display: 'flex', gap: '20px', alignItems: 'center',
@@ -270,7 +332,7 @@ const OrderDetails = () => {
                                                     </p>
                                                     <Box sx={{ display: 'flex', gap: '8px', marginTop: '5px' }}>
                                                         <p className={styles.sellingPriceText}>
-                                                            ₹ {product?.sellingPrice?.toLocaleString("en-IN")}
+                                                            {fmt(product?.sellingPrice)}
                                                         </p>
                                                         {product?.discount === 0 ? (
                                                             null
@@ -282,7 +344,7 @@ const OrderDetails = () => {
                                                                     fontFamily: 'karla'
                                                                 }}
                                                             >
-                                                                ₹ {product?.totalPrice?.toLocaleString("en-IN")}
+                                                                {fmt(product?.totalPrice)}
                                                             </p>
                                                         )}
                                                     </Box>
@@ -297,10 +359,7 @@ const OrderDetails = () => {
                                             flexDirection: 'column'
                                         }}>
                                             <p className={styles.orderStatusText}>
-                                                {lastValue?.name === 'NEW' ? 'New'
-                                                    : lastValue?.name === 'PROCESSING' ? 'Processing'
-                                                        : lastValue?.name === 'SHIPPED' ? 'Out for delivery'
-                                                            : 'Delivered'} on {formatedate(lastValue?.date)}
+                                                {getStatusLabel(lastValue?.name)} on {formatedate(lastValue?.date)}
                                             </p>
                                             {lastValue?.name === 'DELIVERED' && (
                                                 <button style={{
@@ -308,66 +367,55 @@ const OrderDetails = () => {
                                                     fontSize: '16px',
                                                     textDecoration: "underline",
                                                     fontFamily: 'karla'
-                                                }} onClick={() => handleSignupClick(product)}>
+                                                }} onClick={(e) => { e.stopPropagation(); handleSignupClick(product); }}>
                                                     Write a review
                                                 </button>
                                             )}
                                         </div>
                                     </div>
-                             
+
                                     <div className={styles.ordetailsbody}>
                                         <div className={styles.progress_container}>
                                             <Stepper
                                                 alternativeLabel={isDesktop}
                                                 orientation={isMobile ? "vertical" : "horizontal"}
-                                                activeStep={product?.status?.length - 1}
+                                                activeStep={arr.length - 1}
                                                 connector={<CustomConnector />}
                                                 sx={{ width: "100%" }}
                                             >
-                                                {product?.status?.map((step, index) => {
-                                                    const isCompleted = index <= product?.status?.length - 1;
-
-                                                    return (
-                                                        <Step key={step._id} completed={isCompleted}>
-                                                            <StepLabel StepIconComponent={CustomStepIcon}
-                                                                sx={{
-                                                                    padding: '0px !important'
-
-                                                                }}
-                                                            >
-                                                                <div style={{ textAlign: isMobile ? "left" : "center" }}>
-                                                                    <p style={{
-                                                                        margin: 0,
-                                                                        fontWeight: 400,
-                                                                        fontFamily: 'Karla',
-                                                                        fontSize: isMobile ? 12 : 14,
-                                                                        color: '#000000'
-                                                                    }}>
-                                                                        {
-                                                                            step.name === "NEW" ? 'Order received' :
-                                                                                step.name === "PROCESSING" ? 'Processing' :
-                                                                                    step.name === "SHIPPED" ? "Out for delivery" :
-                                                                                        "Delivered"
-                                                                        }
-                                                                    </p>
-                                                                    <small style={{
-                                                                        fontWeight: 400,
-                                                                        fontFamily: 'Karla',
-                                                                        fontSize: isMobile ? 9 : 10,
-                                                                        color: '#999999'
-                                                                    }}>
-                                                                        {formatedateTime(step?.date)}
-                                                                    </small>
-                                                                </div>
-                                                            </StepLabel>
-                                                        </Step>
-                                                    );
-                                                })}
+                                                {arr.map((step, stepIndex) => (
+                                                    <Step key={step._id || `${step.name}-${stepIndex}`} completed>
+                                                        <StepLabel
+                                                            StepIconComponent={CustomStepIcon}
+                                                            sx={{ padding: '0px !important' }}
+                                                        >
+                                                            <div style={{ textAlign: isMobile ? "left" : "center" }}>
+                                                                <p style={{
+                                                                    margin: 0,
+                                                                    fontWeight: 400,
+                                                                    fontFamily: 'Karla',
+                                                                    fontSize: isMobile ? 12 : 14,
+                                                                    color: '#000000'
+                                                                }}>
+                                                                    {getStatusLabel(step.name)}
+                                                                </p>
+                                                                <small style={{
+                                                                    fontWeight: 400,
+                                                                    fontFamily: 'Karla',
+                                                                    fontSize: isMobile ? 9 : 10,
+                                                                    color: '#999999'
+                                                                }}>
+                                                                    {formatedateTime(step?.date)}
+                                                                </small>
+                                                            </div>
+                                                        </StepLabel>
+                                                    </Step>
+                                                ))}
                                             </Stepper>
                                         </div>
 
                                     </div>
-                                </>
+                                </React.Fragment>
                             );
                         })
                         }
@@ -382,7 +430,6 @@ const OrderDetails = () => {
                                         <div className={styles.address_deets}>
                                             <p><strong>{orderData?.billingAddress?.firstName} {orderData?.billingAddress?.lastName ? orderData?.billingAddress?.lastName : ""}</strong></p>
                                             <p>{orderData?.billingAddress?.unit && `${orderData?.billingAddress?.unit},`} {orderData?.billingAddress?.streetAddress && `${orderData?.billingAddress?.streetAddress},`} {orderData?.billingAddress?.city && `${orderData?.billingAddress?.city},`} {orderData?.billingAddress?.state}-{orderData?.billingAddress?.pincode}</p> <br />
-                                            {/* <p><strong>Email:</strong> dainne.russell@gmail.com</p> */}
                                             <p><strong>Phone: </strong>{orderData?.billingAddress?.phone}</p>
                                         </div>
                                     </div>
@@ -391,7 +438,6 @@ const OrderDetails = () => {
                                         <div className={styles.address_deets}>
                                             <p><strong>{orderData?.shippingAddress?.firstName} {orderData?.shippingAddress?.lastName ? orderData?.shippingAddress?.lastName : ""}</strong></p>
                                             <p>{orderData?.shippingAddress?.unit && `${orderData?.shippingAddress?.unit},`} {orderData?.shippingAddress?.streetAddress && `${orderData?.shippingAddress?.streetAddress},`} {orderData?.shippingAddress?.city && `${orderData?.shippingAddress?.city},`} {orderData?.shippingAddress?.state}-{orderData?.shippingAddress?.pincode}</p> <br />
-                                            {/* <p><strong>Email:</strong> dainne.russell@gmail.com</p> */}
                                             <p><strong>Phone: </strong>{orderData?.shippingAddress?.phone}</p>
                                         </div>
                                     </div>
@@ -412,22 +458,21 @@ const OrderDetails = () => {
                                     </>
                                 ) : (
                                     <>
-                                        {orderData?.products.map((item) => (
-                                            <>
+                                        {orderData?.products.map((item, itemIndex) => (
+                                            <React.Fragment key={item?._id || itemIndex}>
                                                 {item?.weigthStatus && (
                                                     <div className={styles.rejection}>
-                                                        {/* <h3 style={{ padding: "0px 20px" }}>Notes</h3> */}
                                                         <h3 style={{ padding: "0px 20px", letterSpacing: '-0.5px' }}>Product Name : {item?.productName}</h3>
                                                         <hr style={{ background: '#E6E6E6' }} />
                                                         <div className={styles.order_deets}>
                                                             <p>Weight status<strong>{item?.weigthStatus}</strong> </p>
                                                             <p>Weight in grams<strong>{item?.extraWeight}g</strong> </p>
-                                                            <p>Pending amount<strong>₹ {item?.pendingAmount?.toLocaleString("en-IN")}</strong> </p>
+                                                            <p>Pending amount<strong>{fmt(item?.pendingAmount)}</strong> </p>
                                                             <p>Notes<strong style={{ width: '70%', textAlign: 'right' }}>{item?.customerNote}</strong> </p>
                                                         </div>
                                                     </div>
                                                 )}
-                                            </>
+                                            </React.Fragment>
                                         ))
                                         }
                                     </>
@@ -437,59 +482,98 @@ const OrderDetails = () => {
                         <div className={styles.order_summary}>
                             <div className={styles.order_head}>
                                 <div>Order ID: <br /><strong>#{orderData?._id}</strong> </div>
-                                <div>Payment Method:<br />{orderData?.payment?.method === 'HDFC' ? (<strong>HDFC</strong>) : (<strong>razorpay</strong>)}</div>
+                                <div>Payment Method:<br /><strong>{paymentMethodLabel}</strong></div>
                             </div>
+                            {isBankTransfer && (
+                                <div className={styles.order_deets}>
+                                    <p>
+                                        Bank transfer status
+                                        <strong>
+                                            {btStatus === 'VERIFIED' ? 'Verified'
+                                                : btStatus === 'REJECTED' ? 'Rejected'
+                                                    : 'Pending verification'}
+                                        </strong>
+                                    </p>
+                                    {btStatus === 'REJECTED' && bankTransfer?.rejectionReason && (
+                                        <p>Reason<strong style={{ width: '70%', textAlign: 'right' }}>{bankTransfer.rejectionReason}</strong></p>
+                                    )}
+                                    {btStatus === 'REJECTED' && (
+                                        <strong
+                                            style={{ color: "#34A853", textDecoration: "underline", fontSize: "14px", cursor: 'pointer' }}
+                                            onClick={goBankTransferResubmit}
+                                        >
+                                            Resubmit receipt
+                                        </strong>
+                                    )}
+                                </div>
+                            )}
                             <div className={styles.order_deets}>
-                                {/* {orderData?.products?.[0]?.productId?.gold?.type === 'k22' ? (
-                                                <p>Gold rate<strong>18k: ₹{orderData?.goldRate18k}/g</strong> </p>
-                                            ) : (
-                                                <p>Gold rate<strong>22k: ₹{orderData?.goldRate22k}/g</strong> </p>
-                                            )} */}
-                                <p>Total:<span className={styles.total_price}>₹ {totalPriceAfterDiscount?.toLocaleString("en-IN")}</span> </p>
+                                <p>Total:<span className={styles.total_price}>{fmt(totalPriceAfterDiscount)}</span> </p>
                                 {orderData?.discount === 0 ? (
                                     null
                                 ) : (
-                                    <p>Discount:<strong>₹ {orderData?.discount?.toLocaleString("en-IN")}</strong> </p>
+                                    <p>Discount:<strong>{fmt(orderData?.discount)}</strong> </p>
                                 )}
-                                {/* <p>Subtotal:<strong>₹{orderData?.subTotal?.toLocaleString("en-IN")}</strong> </p> */}
 
                                 {orderData?.isMutlipleOrder === false && orderData?.advancePaid !== 0 ? (
-                                    <p>Advance paid<strong>₹ {orderData?.advancePaid?.toLocaleString("en-IN")}</strong> </p>
+                                    <p>Advance paid<strong>{fmt(orderData?.advancePaid)}</strong> </p>
                                 ) : orderData?.isMutlipleOrder === true && totalAdvancePayment !== 0 ? (
                                     <p>
                                         Advance paid: <strong>
-                                            ₹ {totalAdvancePayment.toLocaleString("en-IN")}
+                                            {fmt(totalAdvancePayment)}
                                         </strong>
                                     </p>
                                 ) : null}
                                 <p>Shipping:<strong>Free</strong> </p>
                                 <hr style={{ backgroundColor: '#E6E6E6 !important' }} />
-                                <p><strong>Grand Total:</strong> <span className={styles.total_price}>₹ {orderData?.grandTotal?.toLocaleString("en-IN")}</span></p>
+                                <p><strong>Grand Total:</strong> <span className={styles.total_price}>{fmt(orderData?.grandTotal)}</span></p>
                             </div>
-                            {orderData?.isMutlipleOrder === false && orderData?.pendingAmount !== 0 ? (
+                            {orderData?.isMutlipleOrder === false && orderData?.pendingAmount !== 0 && !awaitingBankVerification ? (
                                 <div className={styles.order_head} style={{ border: "1px solid #E6E6E6" }}>
-                                    <div>Pending amount <br /><strong>₹ {orderData?.pendingAmount?.toLocaleString("en-IN")}</strong> </div>
+                                    <div>Pending amount <br /><strong>{fmt(orderData?.pendingAmount)}</strong> </div>
                                     <div className={styles.paybox}>
                                         <strong style={{ color: "#34A853", textDecoration: "underline", fontSize: "14px", cursor: 'pointer' }} onClick={() => payPendingAmountHDFC(orderData?.pendingAmount)}>Pay with HDFC
                                         </strong>
 
                                         <strong style={{ color: "#34A853", textDecoration: "underline", fontSize: "14px", cursor: 'pointer' }} onClick={() => handleRazorpayPayment(orderData?.pendingAmount)}>Pay with Razorpay
                                         </strong>
+
+                                        {hasPendingReceipt ? (
+                                            <span style={{ fontSize: 13, color: '#6b6b6b' }}>Receipt submitted – awaiting verification</span>
+                                        ) : (
+                                            <strong
+                                                style={{ color: "#34A853", textDecoration: "underline", fontSize: "14px", cursor: 'pointer' }}
+                                                onClick={() => goBankTransferRemaining(orderData?.pendingAmount)}
+                                            >
+                                                Pay via Bank Transfer
+                                            </strong>
+                                        )}
                                     </div>
                                 </div>
-                            ) : orderData?.isMutlipleOrder === true && totalPendingAmount !== 0 ? (
+                            ) : orderData?.isMutlipleOrder === true && totalPendingAmount !== 0 && !awaitingBankVerification ? (
                                 <div className={styles.order_head} style={{ border: "1px solid #E6E6E6" }}>
-                                    <div>Pending amount <br /><strong>₹ {orderData?.products?.reduce((sum, item) => sum + (item.pendingAmount || 0), 0).toLocaleString("en-IN")}</strong> </div>
+                                    <div>Pending amount <br /><strong>{fmt(totalPendingAmount)}</strong> </div>
                                     <div className={styles.paybox}>
                                         <div
                                             style={{ color: "#34A853", textDecoration: "underline", fontSize: "14px", cursor: 'pointer' }}
-                                            onClick={() => payPendingAmountHDFC(orderData?.products?.reduce((sum, item) => sum + (item.pendingAmount || 0), 0))}>Pay with HDFC
+                                            onClick={() => payPendingAmountHDFC(totalPendingAmount)}>Pay with HDFC
                                         </div>
 
                                         <div
                                             style={{ color: "#34A853", textDecoration: "underline", fontSize: "14px", cursor: 'pointer' }}
-                                            onClick={() => handleRazorpayPayment(orderData?.products?.reduce((sum, item) => sum + (item.pendingAmount || 0), 0))}>Pay With Razorpay
+                                            onClick={() => handleRazorpayPayment(totalPendingAmount)}>Pay With Razorpay
                                         </div>
+
+                                        {hasPendingReceipt ? (
+                                            <span style={{ fontSize: 13, color: '#6b6b6b' }}>Receipt submitted – awaiting verification</span>
+                                        ) : (
+                                            <div
+                                                style={{ color: "#34A853", textDecoration: "underline", fontSize: "14px", cursor: 'pointer' }}
+                                                onClick={() => goBankTransferRemaining(totalPendingAmount)}
+                                            >
+                                                Pay via Bank Transfer
+                                            </div>
+                                        )}
                                     </div>
                                 </div>
                             ) : null}
