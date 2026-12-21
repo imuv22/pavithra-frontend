@@ -642,13 +642,21 @@ const BankTransfer = () => {
                             Payment Method
                         </h3>
 
-                        <div className={styles.bankCard}>
-                            <DetailRow
-                                label="INTERNATIONAL WIRE TRANSFER"
-                                value="Transfer the payment directly from your bank account to the Pavithra Jewels bank account."
-                                last
-                            />
-                        </div>
+<div className={styles.bankCard}>
+    <DetailRow
+        label="INTERNATIONAL WIRE TRANSFER"
+        value={
+            <>
+                Transfer the payment directly from your bank account to the
+                <br />
+                <span style={{ display: "inline-block", marginTop: "5px" }}>
+                    Pavithra Jewels bank account.
+                </span>
+            </>
+        }
+        last
+    />
+</div>
 
                         <h3 className={styles.sectionTitle}>
                             Wire Transfer Instructions

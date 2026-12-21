@@ -7,7 +7,7 @@ import { useFormik } from "formik";
 import * as yup from "yup";
 import axios from "axios";
 import { Country, State, City } from "country-state-city";
-import { isValidPhoneNumber } from "libphonenumber-js";
+import { parsePhoneNumberFromString, getCountryCallingCode } from "libphonenumber-js/max";
 import Toastify from "../../../helper/Toastify";
 import api from "../../../helper/Api";
 import { getGoldRate } from "../../../redux/homeSlice";
@@ -87,23 +87,33 @@ const getCountryIsoCode = (countryValue) => {
     return country?.isoCode;
 };
 
+// Dial code for the selected country, e.g. "+91".
+const getDialCode = (countryValue) => {
+    const iso = getCountryIsoCode(countryValue);
+    return iso ? "+" + getCountryCallingCode(iso) : "";
+};
+
+const withDialCode = (address) => {
+    const dial = getDialCode(address.country);
+    if (!dial || address.phone.startsWith("+")) return address;
+    return { ...address, phone: dial + " " + address.phone };
+};
+
 // Validate phone number according to selected country.
 const validateCountryPhone = (phone, countryValue) => {
     const phoneValue = String(phone || "").trim();
-
-    if (!phoneValue) return false;
-
     const countryIsoCode = getCountryIsoCode(countryValue);
 
-    if (!countryIsoCode) return false;
+    if (!phoneValue || !countryIsoCode) return false;
 
-    try {
-        return isValidPhoneNumber(phoneValue, countryIsoCode);
-    } catch (error) {
-        return false;
-    }
+    const parsed = parsePhoneNumberFromString(phoneValue, {
+        defaultCountry: countryIsoCode,
+        extract: false, // reject extra text around the number
+    });
+
+    // Must be a real number pattern AND belong to the selected country
+    return !!parsed && parsed.isValid() && parsed.country === countryIsoCode;
 };
-
 // Postal code format and example for each supported country.
 const POSTAL_CODE_RULES = {
     IN: [/^[1-9]\d{5}$/, "560025"],
@@ -232,6 +242,27 @@ const isSameAddress = (a, b) => {
     return addressSignature(a) === addressSignature(b);
 };
 
+// Addresses saved on this checkout page, kept per user in the browser.
+const readStoredAddresses = (key) => {
+    try {
+        const stored = JSON.parse(localStorage.getItem(key));
+        return Array.isArray(stored) ? stored : [];
+    } catch (error) {
+        return [];
+    }
+};
+
+const writeStoredAddresses = (key, entries) => {
+    try {
+        localStorage.setItem(
+            key,
+            JSON.stringify(entries.filter((entry) => entry.persist))
+        );
+    } catch (error) {
+        console.log("[ADDRESS STORAGE ERROR]", error);
+    }
+};
+
 const Checkout = () => {
     const dispatch = useDispatch();
     const location = useLocation();
@@ -257,11 +288,40 @@ const Checkout = () => {
     const [addressForm, setAddressForm] = useState({
         ...emptyAddress,
         country: "India",
+        phone: "+91 ",
     });
     const [addressErrors, setAddressErrors] = useState({});
-    const [saveInfo, setSaveInfo] = useState(false);
+    const [saveInfo, setSaveInfo] = useState(true);
     const [editingId, setEditingId] = useState(null);
     const autoSelectedRef = useRef(false);
+    const editingAddressRef = useRef(null);
+
+    // Addresses saved from this page: [{ address, persist }].
+    const [localAddresses, setLocalAddresses] = useState([]);
+    const userKey = user?._id || user?.id || user?.email;
+    const addressStorageKey = userKey
+        ? `checkoutAddresses_${userKey}`
+        : null;
+
+    useEffect(() => {
+        setLocalAddresses(
+            addressStorageKey
+                ? readStoredAddresses(addressStorageKey)
+                : []
+        );
+    }, [addressStorageKey]);
+
+    const updateLocalAddresses = (updater) => {
+        setLocalAddresses((previous) => {
+            const next = updater(previous);
+
+            if (addressStorageKey) {
+                writeStoredAddresses(addressStorageKey, next);
+            }
+
+            return next;
+        });
+    };
 
     // Government ID upload.
     const [idUploading, setIdUploading] = useState(false);
@@ -270,10 +330,11 @@ const Checkout = () => {
     const [dlPreviewUrl, setDlPreviewUrl] = useState("");
 
     // PAN upload.
-    const [panUploading, setPanUploading] = useState(false);
-    const [panError, setPanError] = useState("");
-    const [panOcrText, setPanOcrText] = useState(undefined);
-
+// PAN upload.
+const [panUploading, setPanUploading] = useState(false);
+const [panError, setPanError] = useState("");
+const [panOcrText, setPanOcrText] = useState(undefined);
+const [panPreviewUrl, setPanPreviewUrl] = useState("");
     const isIndiaRef = useRef(true);
     const dlRuleRef = useRef(getDlRule(""));
 
@@ -400,7 +461,7 @@ const Checkout = () => {
                 if (!rule || rule[0].test(value)) return true;
 
                 return this.createError({
-                    message: `Invalid postal code. Example: ${rule[1]}`,
+                    message: "Enter valid code",
                 });
             }),
 
@@ -410,7 +471,7 @@ const Checkout = () => {
             .required("Phone number is required")
             .test(
                 "valid-country-phone",
-                "Invalid phone number for the selected country",
+                "Enter a valid phone number",
                 function (value) {
                     if (!value) return false;
 
@@ -765,85 +826,93 @@ const Checkout = () => {
         setFieldValue,
     ]);
 
-    // -----------------------------------------------------------------------
-    // GOVERNMENT ID UPLOAD
-    // -----------------------------------------------------------------------
 
-    const handleIdDocument = async (e) => {
-        const file = e.target?.files?.[0];
+// -----------------------------------------------------------------------
+// GOVERNMENT ID UPLOAD - IMMEDIATE PREVIEW + PARALLEL OCR AND UPLOAD
+// -----------------------------------------------------------------------
 
-        if (e.target) e.target.value = "";
-        if (!file) return;
+const handleIdDocument = async (e) => {
+    const file = e.target?.files?.[0];
 
-        if (!file.type?.startsWith("image/")) {
-            setIdError(
-                "Please upload a JPG or PNG image of your government ID."
-            );
-            return;
-        }
+    if (e.target) e.target.value = "";
+    if (!file) return;
 
-        setIdUploading(true);
-        setIdError("");
+    if (!["image/jpeg", "image/png"].includes(file.type)) {
+        setIdError("Please upload a JPG or PNG image of your government ID.");
+        return;
+    }
 
-        try {
-            const ocrText = await readTextAllAngles(file);
+    // Show the local preview immediately.
+    const previewUrl = URL.createObjectURL(file);
 
-            const { data, status } = await api.getPutSignedUrl({
-                key: `${Date.now()}_${file.name}`,
-                fileName: file.name,
-                fileType: file.type,
-            });
+    setDlPreviewUrl((previous) => {
+        if (previous) URL.revokeObjectURL(previous);
+        return previewUrl;
+    });
 
-            const signed = data?.data;
+    setIdUploading(true);
+    setIdError("");
+    setDlOcrText(undefined);
 
-            if (
-                status !== 200 ||
-                !signed?.preSigned ||
-                !signed?.url
-            ) {
-                throw new Error(
-                    "The server did not return the required upload URLs."
-                );
-            }
+    setValues((prev) => ({
+        ...prev,
+        dlImage: "",
+        dlFileName: "",
+        dlFileType: "",
+        dlNumber: "",
+    }));
 
-            await axios.put(signed.preSigned, file, {
-                headers: {
-                    "Content-Type": file.type,
-                },
-            });
+    try {
+        // Run OCR and cloud upload at the same time.
+        const [ocrText, uploadResult] = await Promise.all([
+            readTextAllAngles(file),
 
-            setDlPreviewUrl((previous) => {
-                if (previous) URL.revokeObjectURL(previous);
-                return URL.createObjectURL(file);
-            });
+            (async () => {
+                const { data, status } = await api.getPutSignedUrl({
+                    key: `${Date.now()}_${file.name}`,
+                    fileName: file.name,
+                    fileType: file.type,
+                });
 
-            setDlOcrText(ocrText);
+                const signed = data?.data;
 
-            setValues((prev) => ({
-                ...prev,
-                dlImage: signed.url,
-                dlFileName: file.name,
-                dlFileType: file.type,
-                dlNumber: "",
-            }));
-        } catch (err) {
-            console.log("[ID UPLOAD ERROR]", err);
-            setIdError(
-                "Could not upload government ID. Please try again."
-            );
-        } finally {
-            setIdUploading(false);
-        }
-    };
+                if (
+                    status !== 200 ||
+                    !signed?.preSigned ||
+                    !signed?.url
+                ) {
+                    throw new Error(
+                        "The server did not return the required upload URLs."
+                    );
+                }
 
-    const removeIdDocument = () => {
+                await axios.put(signed.preSigned, file, {
+                    headers: {
+                        "Content-Type": file.type,
+                    },
+                });
+
+                return signed;
+            })(),
+        ]);
+
+        setDlOcrText(ocrText);
+
+        setValues((prev) => ({
+            ...prev,
+            dlImage: uploadResult.url,
+            dlFileName: file.name,
+            dlFileType: file.type,
+        }));
+    } catch (err) {
+        console.log("[ID UPLOAD ERROR]", err);
+
         setDlPreviewUrl((previous) => {
             if (previous) URL.revokeObjectURL(previous);
             return "";
         });
 
         setDlOcrText(undefined);
-        setIdError("");
 
         setValues((prev) => ({
             ...prev,
@@ -852,78 +921,141 @@ const Checkout = () => {
             dlFileType: "",
             dlNumber: "",
         }));
-    };
 
-    const removePanCardImage = () => {
+        setIdError(
+            "Could not upload or verify government ID. Please try again."
+        );
+    } finally {
+        setIdUploading(false);
+    }
+};
+
+
+// Remove government ID.
+const removeIdDocument = () => {
+    if (idUploading) return;
+
+    setDlPreviewUrl((previous) => {
+        if (previous) URL.revokeObjectURL(previous);
+        return "";
+    });
+
+    setDlOcrText(undefined);
+    setIdError("");
+
+    setValues((prev) => ({
+        ...prev,
+        dlImage: "",
+        dlFileName: "",
+        dlFileType: "",
+        dlNumber: "",
+    }));
+};
+
+
+// -----------------------------------------------------------------------
+// PAN CARD UPLOAD - IMMEDIATE PREVIEW + PARALLEL OCR AND UPLOAD
+// -----------------------------------------------------------------------
+
+const handlePanCardImage = async (e) => {
+    const file =
+        e.target?.files?.[0] ||
+        e.dataTransfer?.files?.[0];
+
+    if (e.target) e.target.value = "";
+    if (!file) return;
+
+    if (!["image/jpeg", "image/png"].includes(file.type)) {
+        setPanError("Please upload a JPG or PNG image of your PAN card.");
+        return;
+    }
+
+    // Show preview immediately.
+    const previewUrl = URL.createObjectURL(file);
+
+    setPanPreviewUrl((previous) => {
+        if (previous) URL.revokeObjectURL(previous);
+        return previewUrl;
+    });
+
+    setPanUploading(true);
+    setPanError("");
+    setPanOcrText(undefined);
+    setFieldValue("panImage", "");
+
+    try {
+        // OCR and server upload run simultaneously.
+        const [ocrText, uploadResult] = await Promise.all([
+            readTextFromImage(file),
+
+            (async () => {
+                const body = {
+                    key: `${Date.now()}_${file.name}`,
+                    fileName: file.name,
+                };
+
+                const { data, status } = await api.getPutSignedUrl(body);
+
+                const signed = data?.data;
+
+                if (
+                    status !== 200 ||
+                    !signed?.preSigned ||
+                    !signed?.url
+                ) {
+                    throw new Error(
+                        "The server did not return the required upload URLs."
+                    );
+                }
+
+                await axios.put(signed.preSigned, file, {
+                    headers: {
+                        "Content-Type": file.type,
+                    },
+                });
+
+                return signed;
+            })(),
+        ]);
+
+        setPanOcrText(ocrText);
+        setFieldValue("panImage", uploadResult.url);
+    } catch (err) {
+        console.log("[PAN UPLOAD ERROR]", err);
+
+        setPanPreviewUrl((previous) => {
+            if (previous) URL.revokeObjectURL(previous);
+            return "";
+        });
+
         setPanOcrText(undefined);
-        setPanError("");
         setFieldValue("panImage", "");
-    };
 
-    // -----------------------------------------------------------------------
-    // PAN CARD UPLOAD
-    // -----------------------------------------------------------------------
-
-    const handlePanCardImage = async (e) => {
-        const file =
-            e.target?.files?.[0] ||
-            e.dataTransfer?.files?.[0];
-
-        if (e.target) e.target.value = "";
-        if (!file) return;
-
-        if (!file.type?.startsWith("image/")) {
-            setPanError(
-                "Please upload a JPG or PNG image of your PAN card."
-            );
-            return;
+        if (err?.response?.status === 401) {
+            Toastify.error("Please login to your account");
+        } else {
+            setPanError("Could not upload or verify PAN image. Please try again.");
         }
+    } finally {
+        setPanUploading(false);
+    }
+};
 
-        setPanUploading(true);
-        setPanError("");
 
-        try {
-            const ocrText = await readTextFromImage(file);
+// Remove PAN image.
+const removePanCardImage = () => {
+    if (panUploading) return;
 
-            const body = {
-                key: `${Date.now()}_${file.name}`,
-                fileName: file.name,
-            };
+    setPanPreviewUrl((previous) => {
+        if (previous) URL.revokeObjectURL(previous);
+        return "";
+    });
 
-            const { data, status } = await api.getPutSignedUrl(body);
+    setPanOcrText(undefined);
+    setPanError("");
+    setFieldValue("panImage", "");
+};
 
-            if (
-                status !== 200 ||
-                !data?.data?.preSigned ||
-                !data?.data?.url
-            ) {
-                throw new Error(
-                    "The server did not return the required upload URLs."
-                );
-            }
-
-            await axios.put(data.data.preSigned, file, {
-                headers: {
-                    "Content-Type": file.type,
-                },
-            });
-
-            setPanOcrText(ocrText);
-            setFieldValue("panImage", data?.data?.url);
-        } catch (err) {
-            console.log(err);
-
-            if (err?.response?.status === 401) {
-                Toastify.error("Please login to your account");
-            } else {
-                setPanError(
-                    "Could not upload PAN image. Please try again."
-                );
-            }
-        } finally {
-            setPanUploading(false);
-        }
-    };
 
     // -----------------------------------------------------------------------
     // DELIVERY ADDRESS
@@ -949,8 +1081,26 @@ const Checkout = () => {
             if (!exists) list.push(normalized);
         });
 
+        // Add new addresses and apply edits saved from this page.
+        localAddresses.forEach(({ address }) => {
+            const local = normalizeAddress(address);
+            const index = list.findIndex((existing) =>
+                isSameAddress(existing, local)
+            );
+
+            if (index >= 0) {
+                list[index] = {
+                    ...list[index],
+                    ...local,
+                    _id: list[index]._id || local._id,
+                };
+            } else if (!local._id) {
+                list.push(local);
+            }
+        });
+
         return list;
-    }, [user?.billingAddress]);
+    }, [user?.billingAddress, localAddresses]);
 
     const addressList = useMemo(() => {
         const selected = normalizeAddress(values.billingAddress);
@@ -1027,11 +1177,13 @@ const Checkout = () => {
         setAddressForm({
             ...emptyAddress,
             country: "India",
+            phone: "+91 ",
         });
 
         setAddressErrors({});
-        setSaveInfo(false);
+        setSaveInfo(true);
         setEditingId(null);
+        editingAddressRef.current = null;
     };
 
     const openAddAddress = () => {
@@ -1047,8 +1199,9 @@ const Checkout = () => {
     // FIX: Normalize lastName when opening an existing saved address.
     const openEditAddress = (address) => {
         setEditingId(address?._id || null);
+        editingAddressRef.current = address;
 
-        setAddressForm(normalizeAddress(address));
+        setAddressForm(withDialCode(normalizeAddress(address)));
 
         setAddressErrors({});
         setSaveInfo(true);
@@ -1060,34 +1213,62 @@ const Checkout = () => {
         resetAddressForm();
     };
 
-    const handleFormChange = (e) => {
-        const { name, value } = e.target;
 
-        setAddressForm((prev) => ({
-            ...prev,
-            [name]: value,
-        }));
+const validateAddressField = (name, form = addressForm) => {
+    let message = "";
 
-        setAddressErrors((prev) => ({
-            ...prev,
-            [name]: "",
-        }));
-    };
+    try {
+        addressFieldsSchema.validateSyncAt(name, normalizeAddress(form));
+    } catch (err) {
+        message = err.message;
+    }
+
+    setAddressErrors((prev) => ({ ...prev, [name]: message }));
+};
+
+const handleFormChange = (e) => {
+    const { name } = e.target;
+    let { value } = e.target;
+
+    if (name === "phone") value = value.replace(/[^\d+\s()-]/g, "");
+    if (name === "pincode") value = value.toUpperCase().replace(/[^A-Z0-9 -]/g, "");
+
+    if (name === "phone") {
+        const dial = getDialCode(addressForm.country);
+        if (dial && !value.startsWith(dial)) {
+            value = dial + " " + (value.startsWith("+") ? "" : value);
+        }
+    }
+
+    const nextForm = { ...addressForm, [name]: value };
+    setAddressForm(nextForm);
+
+    // If an error is already showing, re-check while the user types
+    if (addressErrors[name]) validateAddressField(name, nextForm);
+};
 
     const handleFormCountryChange = (e) => {
-        const countryCode = e.target.value;
-
         const selectedCountryOption = countries.find(
-            (c) => c.value === countryCode
+            (c) => c.value === e.target.value
         );
+        const country = selectedCountryOption?.fullName || "";
 
-        setAddressForm((prev) => ({
-            ...prev,
-            country: selectedCountryOption?.fullName || "",
-            state: "",
-            city: "",
-            pincode: "",
-        }));
+        setAddressForm((prev) => {
+            const oldDial = getDialCode(prev.country);
+            const digits = oldDial && prev.phone.startsWith(oldDial)
+                ? prev.phone.slice(oldDial.length).trim()
+                : prev.phone.replace(/^\+\d*\s*/, "");
+            const dial = getDialCode(country);
+
+            return {
+                ...prev,
+                country,
+                state: "",
+                city: "",
+                pincode: "",
+                phone: dial ? dial + " " + digits : digits,
+            };
+        });
 
         setAddressErrors((prev) => ({
             ...prev,
@@ -1156,6 +1337,18 @@ const Checkout = () => {
                 ...(editingId ? { _id: editingId } : {}),
             });
 
+            // Keep the address in the list even when another is selected.
+            const original = editingAddressRef.current;
+
+            updateLocalAddresses((previous) => [
+                ...previous.filter(
+                    ({ address }) =>
+                        !isSameAddress(address, finalAddress) &&
+                        !(original && isSameAddress(address, original))
+                ),
+                { address: finalAddress, persist: saveInfo },
+            ]);
+
             selectDeliveryAddress(finalAddress, saveInfo);
 
             closeAddressForm();
@@ -1180,7 +1373,19 @@ const Checkout = () => {
         selectDeliveryAddress(address);
     };
 
+    const removeLocalAddress = (target) => {
+        updateLocalAddresses((previous) =>
+            previous.filter(
+                ({ address }) => !isSameAddress(address, target)
+            )
+        );
+    };
+
     const deletedData = (value) => {
+        const target = savedAddresses.find((addr) => addr._id === value);
+
+        if (target) removeLocalAddress(target);
+
         dispatch(deleteBillingAddress(value));
 
         if (values.billingAddress?._id === value) {
@@ -1201,7 +1406,11 @@ const Checkout = () => {
         if (address?._id) {
             openDeleteModal(address._id);
         } else {
-            clearSelectedAddress();
+            removeLocalAddress(address);
+
+            if (isSameAddress(values.billingAddress, address)) {
+                clearSelectedAddress();
+            }
         }
     };
 
@@ -1291,420 +1500,9 @@ const Checkout = () => {
                 <div className={styles.chekoutForm}>
                     <div className={styles.chekoutCustminfo}>
                         <form className={styles.profileform}>
-                            <h2>Billing Details</h2>
-
-                            {isIndiaCheckout ? (
-                                <>
-                                    <p>
-                                        Note: Pan card details are needed
-                                        as per the company policy of
-                                        payment more than
-                                        <span>RS. 2,00,000</span>
-                                    </p>
-
-                                    <div className={styles.profilerow}>
-                                        <div
-                                            className={styles.profileformGroup1}
-                                            style={{
-                                                borderRight: "none",
-                                                borderRadius:
-                                                    "5px 0px 0px 5px !important",
-                                            }}
-                                        >
-                                            <label>Pan card*</label>
-
-                                            <div
-                                                className={styles.profileformGroup1}
-                                                style={{
-                                                    flexDirection: "row",
-                                                    borderRight: "none",
-                                                    borderRadius:
-                                                        "5px 0px 0px 5px !important",
-                                                }}
-                                            >
-                                                <div className={styles.imageUpload1}>
-                                                    {panUploading ? (
-                                                        <div className={styles.imageDisplay}>
-                                                            <div className={styles.uploadText}>
-                                                                Verifying and uploading your PAN card...
-                                                            </div>
-                                                        </div>
-                                                    ) : values?.panImage?.length > 0 ? (
-                                                        <div
-                                                            style={{
-                                                                padding: 10,
-                                                                alignItems: "center",
-                                                                display: "flex",
-                                                                justifyContent: "center",
-                                                                width: "100%",
-                                                                position: "relative",
-                                                            }}
-                                                        >
-                                                            <img
-                                                                src={values.panImage}
-                                                                alt="Selected"
-                                                                style={{
-                                                                    maxWidth: "100%",
-                                                                    marginTop: "0px",
-                                                                    width: 200,
-                                                                    height: 100,
-                                                                    objectFit: "contain",
-                                                                }}
-                                                            />
-
-                                                            <div
-                                                                style={{
-                                                                    position: "absolute",
-                                                                    top: 10,
-                                                                    right: 10,
-                                                                    cursor: "pointer",
-                                                                }}
-                                                                onClick={removePanCardImage}
-                                                            >
-                                                                <Delete />
-                                                            </div>
-                                                        </div>
-                                                    ) : (
-                                                        <div className={styles.imageDisplay}>
-                                                            <div className={styles.uploadText}>
-                                                                Upload Pan card image
-                                                            </div>
-
-                                                            <div className={styles.imageView}>
-                                                                <div
-                                                                    className={styles.buttonText}
-                                                                    style={{
-                                                                        padding: "7px",
-                                                                        background: "#F0F1F3",
-                                                                        borderRadius: 8,
-                                                                    }}
-                                                                >
-                                                                    <input
-                                                                        type="file"
-                                                                        accept="image/jpeg,image/png"
-                                                                        id="featuredFile"
-                                                                        style={{ display: "none" }}
-                                                                        onChange={handlePanCardImage}
-                                                                    />
-
-                                                                    <label
-                                                                        htmlFor="featuredFile"
-                                                                        style={{
-                                                                            fontSize: 14,
-                                                                            fontWeight: 700,
-                                                                            fontFamily: "karla",
-                                                                        }}
-                                                                    >
-                                                                        Add Image
-                                                                    </label>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    )}
-                                                </div>
-                                            </div>
-
-                                            <div
-                                                style={{
-                                                    fontSize: 11,
-                                                    color: "#6B6B6B",
-                                                    marginTop: 4,
-                                                }}
-                                            >
-                                                Supports JPG or PNG
-                                            </div>
-
-                                            {errors.panImage && touched.panImage && (
-                                                <p style={{ color: "red", fontSize: "12px" }}>
-                                                    {errors.panImage}
-                                                </p>
-                                            )}
-
-                                            {panError && (
-                                                <p style={{ color: "red", fontSize: "12px" }}>
-                                                    {panError}
-                                                </p>
-                                            )}
-
-                                            {panUnreadable && (
-                                                <p style={{ color: "red", fontSize: "12px" }}>
-                                                    Could not read the PAN number from this image.
-                                                    Please upload a clearer photo.
-                                                </p>
-                                            )}
-                                        </div>
-
-                                        <div className={styles.profileformGroup}>
-                                            <label>Pan Card Number*</label>
-
-                                            <input
-                                                type="text"
-                                                name="panNumber"
-                                                value={values.panNumber}
-                                                onChange={(e) =>
-                                                    setFieldValue(
-                                                        "panNumber",
-                                                        e.target.value.toUpperCase()
-                                                    )
-                                                }
-                                                placeholder="Pan card number"
-                                                maxLength={10}
-                                                autoComplete="off"
-                                                disabled={panUploading}
-                                                required
-                                            />
-
-                                            {panNumberClean.length === 0 ? (
-                                                errors.panNumber &&
-                                                touched.panNumber && (
-                                                    <p style={{ color: "red", fontSize: "12px" }}>
-                                                        {errors.panNumber}
-                                                    </p>
-                                                )
-                                            ) : !panEntryValid ? (
-                                                <p style={{ color: "red", fontSize: "12px" }}>
-                                                    Invalid PAN number
-                                                </p>
-                                            ) : panHasReadableImage && !panMatchesImage ? (
-                                                <p style={{ color: "red", fontSize: "12px" }}>
-                                                    PAN number does not match the uploaded card
-                                                </p>
-                                            ) : panHasReadableImage && panMatchesImage ? (
-                                                <p style={{ color: "#218653", fontSize: "12px" }}>
-                                                    PAN number matches the uploaded card.
-                                                </p>
-                                            ) : null}
-                                        </div>
-                                    </div>
-
-                                    <div className={styles.profilerow}>
-                                        <div className={styles.profileformGroup}>
-                                            <label>GSTIN</label>
-
-                                            <input
-                                                type="text"
-                                                name="gstIN"
-                                                value={values.gstIN}
-                                                onChange={handleChange}
-                                                placeholder="Enter"
-                                                required
-                                            />
-                                        </div>
-
-                                        <div className={styles.profileformGroup}>
-                                            <label>Company</label>
-
-                                            <input
-                                                type="text"
-                                                name="companyName"
-                                                value={values.companyName}
-                                                onChange={handleChange}
-                                                placeholder="Enter"
-                                                required
-                                            />
-                                        </div>
-                                    </div>
-                                </>
-                            ) : (
-                                <>
-                                    <p>Kindly upload valid government ID proof</p>
-
-                                    <div className={styles.profilerow}>
-                                        <div
-                                            className={styles.profileformGroup1}
-                                            style={{
-                                                borderRight: "none",
-                                                borderRadius:
-                                                    "5px 0px 0px 5px !important",
-                                            }}
-                                        >
-                                            <label>Upload Government ID Proof*</label>
-
-                                            <div
-                                                className={styles.profileformGroup1}
-                                                style={{
-                                                    flexDirection: "row",
-                                                    borderRight: "none",
-                                                    borderRadius:
-                                                        "5px 0px 0px 5px !important",
-                                                }}
-                                            >
-                                                <div className={styles.imageUpload1}>
-                                                    {idUploading ? (
-                                                        <div className={styles.imageDisplay}>
-                                                            <div className={styles.uploadText}>
-                                                                Verifying and uploading your ID...
-                                                            </div>
-                                                        </div>
-                                                    ) : values.dlImage ? (
-                                                        <div
-                                                            style={{
-                                                                padding: 10,
-                                                                alignItems: "center",
-                                                                display: "flex",
-                                                                justifyContent: "center",
-                                                                width: "100%",
-                                                                position: "relative",
-                                                            }}
-                                                        >
-                                                            {dlPreviewUrl && (
-                                                                <img
-                                                                    src={dlPreviewUrl}
-                                                                    alt="Government ID"
-                                                                    style={{
-                                                                        maxWidth: "100%",
-                                                                        marginTop: "0px",
-                                                                        width: 200,
-                                                                        height: 100,
-                                                                        objectFit: "contain",
-                                                                    }}
-                                                                />
-                                                            )}
-
-                                                            <div
-                                                                style={{
-                                                                    position: "absolute",
-                                                                    top: 10,
-                                                                    right: 10,
-                                                                    cursor: "pointer",
-                                                                }}
-                                                                onClick={removeIdDocument}
-                                                            >
-                                                                <Delete />
-                                                            </div>
-                                                        </div>
-                                                    ) : (
-                                                        <div className={styles.imageDisplay}>
-                                                            <div className={styles.uploadText}>
-                                                                Upload government ID proof
-                                                            </div>
-
-                                                            <div className={styles.imageView}>
-                                                                <div
-                                                                    className={styles.buttonText}
-                                                                    style={{
-                                                                        padding: "7px",
-                                                                        background: "#F0F1F3",
-                                                                        borderRadius: 8,
-                                                                    }}
-                                                                >
-                                                                    <input
-                                                                        type="file"
-                                                                        accept="image/jpeg,image/png"
-                                                                        id="idDocumentFile"
-                                                                        style={{ display: "none" }}
-                                                                        onChange={handleIdDocument}
-                                                                    />
-
-                                                                    <label
-                                                                        htmlFor="idDocumentFile"
-                                                                        style={{
-                                                                            fontSize: 14,
-                                                                            fontWeight: 700,
-                                                                            fontFamily: "karla",
-                                                                        }}
-                                                                    >
-                                                                        Add Image
-                                                                    </label>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    )}
-                                                </div>
-                                            </div>
-
-                                            <div
-                                                style={{
-                                                    fontSize: 11,
-                                                    color: "#6B6B6B",
-                                                    marginTop: 4,
-                                                }}
-                                            >
-                                                Supports JPG or PNG
-                                            </div>
-
-                                            {idError && (
-                                                <p style={{ color: "red", fontSize: "12px" }}>
-                                                    {idError}
-                                                </p>
-                                            )}
-
-                                            {dlUnreadable && (
-                                                <p style={{ color: "red", fontSize: "12px" }}>
-                                                    Could not read the ID number from this image.
-                                                    Please upload a clearer photo.
-                                                </p>
-                                            )}
-
-                                            {wrongCountryDoc && (
-                                                <p style={{ color: "red", fontSize: "12px" }}>
-                                                    This looks like an ID from another country.
-                                                    Please upload a valid government ID for your
-                                                    selected delivery country.
-                                                </p>
-                                            )}
-
-                                            {!wrongCountryDoc && dlHasReadableImage && (
-                                                <p style={{ color: "#218653", fontSize: "12px" }}>
-                                                    Document text extracted successfully.
-                                                </p>
-                                            )}
-                                        </div>
-
-                                        <div className={styles.profileformGroup}>
-                                            <label>Government ID Number*</label>
-
-                                            <input
-                                                type="text"
-                                                name="dlNumber"
-                                                value={values.dlNumber}
-                                                onChange={(e) =>
-                                                    setFieldValue(
-                                                        "dlNumber",
-                                                        cleanDl(e.target.value)
-                                                    )
-                                                }
-                                                placeholder={dlRule.example}
-                                                maxLength={dlRule.maxLength}
-                                                autoComplete="off"
-                                                disabled={idUploading}
-                                            />
-
-                                            {dlNumberClean.length > 0 && !dlEntryValid ? (
-                                                <p style={{ color: "red", fontSize: "12px" }}>
-                                                    Invalid government ID number.
-                                                </p>
-                                            ) : wrongCountryDoc ? null : dlNumberClean.length > 0 &&
-                                              dlHasReadableImage &&
-                                              dlMatchState === "incomplete" ? (
-                                                <p style={{ color: "red", fontSize: "12px" }}>
-                                                    ID number is incomplete. Enter the complete
-                                                    number printed on the uploaded document.
-                                                </p>
-                                            ) : dlNumberClean.length > 0 &&
-                                              dlHasReadableImage &&
-                                              dlMatchState === "mismatch" ? (
-                                                <p style={{ color: "red", fontSize: "12px" }}>
-                                                    ID number does not match the uploaded document.
-                                                    Please check the number and try again.
-                                                </p>
-                                            ) : dlEntryValid &&
-                                              dlHasReadableImage &&
-                                              dlMatchesImage ? (
-                                                <p style={{ color: "#218653", fontSize: "12px" }}>
-                                                    Government ID number matches the uploaded
-                                                    document.
-                                                </p>
-                                            ) : dlEntryValid ? null : (
-                                                <p style={{ fontSize: "11px", color: "#6B6B6B" }}>
-                                                    Enter your Government ID number
-                                                </p>
-                                            )}
-                                        </div>
-                                    </div>
-                                </>
-                            )}
-
+                            {/* ============================================ */}
+                            {/* 1. DELIVERY ADDRESS (now first)              */}
+                            {/* ============================================ */}
                             <h2>Delivery Address</h2>
 
                             <div className={styles.addressSection}>
@@ -1944,14 +1742,8 @@ const Checkout = () => {
                                                     type="tel"
                                                     name="phone"
                                                     value={addressForm.phone}
-                                                    onChange={(e) => {
-                                                        handleFormChange(e);
-
-                                                        setAddressErrors((prev) => ({
-                                                            ...prev,
-                                                            phone: "",
-                                                        }));
-                                                    }}
+                                                    onChange={handleFormChange}
+onBlur={() => validateAddressField("phone")}
                                                     placeholder={
                                                         addressForm.country === "Singapore"
                                                             ? "Example: +65 8123 4567"
@@ -2119,6 +1911,8 @@ const Checkout = () => {
                                                     name="pincode"
                                                     value={addressForm.pincode}
                                                     onChange={handleFormChange}
+onBlur={() => validateAddressField("pincode")}
+maxLength={10}
                                                     placeholder={
                                                         POSTAL_CODE_RULES[
                                                             getCountryIsoCode(addressForm.country)
@@ -2204,6 +1998,451 @@ const Checkout = () => {
                                     </>
                                 )}
                             </div>
+
+                            {/* ============================================ */}
+                            {/* 2. BILLING DETAILS / ID UPLOAD (now below)   */}
+                            {/* ============================================ */}
+                            <h2>Valid ID Proof Details</h2>
+
+                            {isIndiaCheckout ? (
+                                <>
+                                    <p>
+                                        Note: Pan card details are needed
+                                        as per the company policy of
+                                        payment more than
+                                        <span>RS. 2,00,000</span>
+                                    </p>
+
+                                    <div className={styles.profilerow}>
+                                        <div
+                                            className={styles.profileformGroup1}
+                                            style={{
+                                                borderRight: "none",
+                                                borderRadius:
+                                                    "5px 0px 0px 5px !important",
+                                            }}
+                                        >
+                                            <label>Pan card*</label>
+
+                                            <div
+                                                className={styles.profileformGroup1}
+                                                style={{
+                                                    flexDirection: "row",
+                                                    borderRight: "none",
+                                                    borderRadius:
+                                                        "5px 0px 0px 5px !important",
+                                                }}
+                                            >
+
+<div className={styles.imageUpload1}>
+    {panPreviewUrl || values.panImage ? (
+        <div
+            style={{
+                padding: 10,
+                alignItems: "center",
+                display: "flex",
+                justifyContent: "center",
+                width: "100%",
+                minHeight: 120,
+                position: "relative",
+            }}
+        >
+            <img
+                src={panPreviewUrl || values.panImage}
+                alt="PAN Card"
+                style={{
+                    maxWidth: "100%",
+                    marginTop: 0,
+                    width: 200,
+                    height: 100,
+                    objectFit: "contain",
+                    opacity: panUploading ? 0.6 : 1,
+                }}
+            />
+
+            {panUploading ? (
+                <div
+                    style={{
+                        position: "absolute",
+                        bottom: 5,
+                        left: 0,
+                        right: 0,
+                        textAlign: "center",
+                        fontSize: 12,
+                        fontWeight: 600,
+                    }}
+                >
+                    Uploading and verifying PAN...
+                </div>
+            ) : (
+                <div
+                    style={{
+                        position: "absolute",
+                        top: 10,
+                        right: 10,
+                        cursor: "pointer",
+                    }}
+                    onClick={removePanCardImage}
+                >
+                    <Delete />
+                </div>
+            )}
+        </div>
+    ) : (
+        <div className={styles.imageDisplay}>
+            <div className={styles.uploadText}>
+                Upload Pan card image
+            </div>
+
+            <div className={styles.imageView}>
+                <div
+                    className={styles.buttonText}
+                    style={{
+                        padding: "7px",
+                        background: "#F0F1F3",
+                        borderRadius: 8,
+                    }}
+                >
+                    <input
+                        type="file"
+                        accept="image/jpeg,image/png"
+                        id="featuredFile"
+                        style={{ display: "none" }}
+                        onChange={handlePanCardImage}
+                        disabled={panUploading}
+                    />
+
+                    <label
+                        htmlFor="featuredFile"
+                        style={{
+                            fontSize: 14,
+                            fontWeight: 700,
+                            fontFamily: "karla",
+                        }}
+                    >
+                        Add Image
+                    </label>
+                </div>
+            </div>
+        </div>
+    )}
+</div>
+</div>
+
+
+                                            <div
+                                                style={{
+                                                    fontSize: 11,
+                                                    color: "#6B6B6B",
+                                                    marginTop: 4,
+                                                }}
+                                            >
+                                                Supports JPG or PNG
+                                            </div>
+
+                                            {errors.panImage && touched.panImage && (
+                                                <p style={{ color: "red", fontSize: "12px" }}>
+                                                    {errors.panImage}
+                                                </p>
+                                            )}
+
+                                            {panError && (
+                                                <p style={{ color: "red", fontSize: "12px" }}>
+                                                    {panError}
+                                                </p>
+                                            )}
+
+                                            {panUnreadable && (
+                                                <p style={{ color: "red", fontSize: "12px" }}>
+                                                    Could not read the PAN number from this image.
+                                                    Please upload a clearer photo.
+                                                </p>
+                                            )}
+                                        </div>
+
+                                        <div className={styles.profileformGroup}>
+                                            <label>Pan Card Number*</label>
+
+                                            <input
+                                                type="text"
+                                                name="panNumber"
+                                                value={values.panNumber}
+                                                onChange={(e) =>
+                                                    setFieldValue(
+                                                        "panNumber",
+                                                        e.target.value.toUpperCase()
+                                                    )
+                                                }
+                                                placeholder="Pan card number"
+                                                maxLength={10}
+                                                autoComplete="off"
+                                                disabled={panUploading}
+                                                required
+                                            />
+
+                                            {panNumberClean.length === 0 ? (
+                                                errors.panNumber &&
+                                                touched.panNumber && (
+                                                    <p style={{ color: "red", fontSize: "12px" }}>
+                                                        {errors.panNumber}
+                                                    </p>
+                                                )
+                                            ) : !panEntryValid ? (
+                                                <p style={{ color: "red", fontSize: "12px" }}>
+                                                    Invalid PAN number
+                                                </p>
+                                            ) : panHasReadableImage && !panMatchesImage ? (
+                                                <p style={{ color: "red", fontSize: "12px" }}>
+                                                    PAN number does not match the uploaded card
+                                                </p>
+                                            ) : panHasReadableImage && panMatchesImage ? (
+                                                <p style={{ color: "#218653", fontSize: "12px" }}>
+                                                    PAN number matches the uploaded card.
+                                                </p>
+                                            ) : null}
+                                        </div>
+                                    </div>
+
+                                    <div className={styles.profilerow}>
+                                        <div className={styles.profileformGroup}>
+                                            <label>GSTIN</label>
+
+                                            <input
+                                                type="text"
+                                                name="gstIN"
+                                                value={values.gstIN}
+                                                onChange={handleChange}
+                                                placeholder="Enter"
+                                                required
+                                            />
+                                        </div>
+
+                                        <div className={styles.profileformGroup}>
+                                            <label>Company</label>
+
+                                            <input
+                                                type="text"
+                                                name="companyName"
+                                                value={values.companyName}
+                                                onChange={handleChange}
+                                                placeholder="Enter"
+                                                required
+                                            />
+                                        </div>
+                                    </div>
+                                </>
+                            ) : (
+                                <>
+                                    <p>Kindly upload valid government ID proof</p>
+
+                                    <div className={styles.profilerow}>
+                                        <div
+                                            className={styles.profileformGroup1}
+                                            style={{
+                                                borderRight: "none",
+                                                borderRadius:
+                                                    "5px 0px 0px 5px !important",
+                                            }}
+                                        >
+                                            <label>Upload Government ID Proof*</label>
+
+                                            <div
+                                                className={styles.profileformGroup1}
+                                                style={{
+                                                    flexDirection: "row",
+                                                    borderRight: "none",
+                                                    borderRadius:
+                                                        "5px 0px 0px 5px !important",
+                                                }}
+                                            >
+                                              
+<div className={styles.imageUpload1}>
+    {dlPreviewUrl || values.dlImage ? (
+        <div
+            style={{
+                padding: 10,
+                alignItems: "center",
+                display: "flex",
+                justifyContent: "center",
+                width: "100%",
+                minHeight: 120,
+                position: "relative",
+            }}
+        >
+            <img
+                src={dlPreviewUrl || values.dlImage}
+                alt="Government ID"
+                style={{
+                    maxWidth: "100%",
+                    marginTop: 0,
+                    width: 200,
+                    height: 100,
+                    objectFit: "contain",
+                    opacity: idUploading ? 0.6 : 1,
+                }}
+            />
+
+            {idUploading ? (
+                <div
+                    style={{
+                        position: "absolute",
+                        bottom: 5,
+                        left: 0,
+                        right: 0,
+                        textAlign: "center",
+                        fontSize: 12,
+                        fontWeight: 600,
+                    }}
+                >
+                    Uploading and verifying ID...
+                </div>
+            ) : (
+                <div
+                    style={{
+                        position: "absolute",
+                        top: 10,
+                        right: 10,
+                        cursor: "pointer",
+                    }}
+                    onClick={removeIdDocument}
+                >
+                    <Delete />
+                </div>
+            )}
+        </div>
+    ) : (
+        <div className={styles.imageDisplay}>
+            <div className={styles.uploadText}>
+                Upload government ID proof
+            </div>
+
+            <div className={styles.imageView}>
+                <div
+                    className={styles.buttonText}
+                    style={{
+                        padding: "7px",
+                        background: "#F0F1F3",
+                        borderRadius: 8,
+                    }}
+                >
+                    <input
+                        type="file"
+                        accept="image/jpeg,image/png"
+                        id="idDocumentFile"
+                        style={{ display: "none" }}
+                        onChange={handleIdDocument}
+                        disabled={idUploading}
+                    />
+
+                    <label
+                        htmlFor="idDocumentFile"
+                        style={{
+                            fontSize: 14,
+                            fontWeight: 700,
+                            fontFamily: "karla",
+                        }}
+                    >
+                        Add Image
+                    </label>
+                </div>
+            </div>
+        </div>
+    )}
+</div>
+
+                                            </div>
+
+                                            <div
+                                                style={{
+                                                    fontSize: 11,
+                                                    color: "#6B6B6B",
+                                                    marginTop: 4,
+                                                }}
+                                            >
+                                                Supports JPG or PNG
+                                            </div>
+
+                                            {idError && (
+                                                <p style={{ color: "red", fontSize: "12px" }}>
+                                                    {idError}
+                                                </p>
+                                            )}
+
+                                            {dlUnreadable && (
+                                                <p style={{ color: "red", fontSize: "12px" }}>
+                                                    Could not read the ID number from this image.
+                                                    Please upload a clearer photo.
+                                                </p>
+                                            )}
+
+                                            {wrongCountryDoc && (
+                                                <p style={{ color: "red", fontSize: "12px" }}>
+                                                    This looks like an ID from another country.
+                                                    Please upload a valid government ID for your
+                                                    selected delivery country.
+                                                </p>
+                                            )}
+
+                                            {!wrongCountryDoc && dlHasReadableImage && (
+                                                <p style={{ color: "#218653", fontSize: "12px" }}>
+                                                    Document text extracted successfully.
+                                                </p>
+                                            )}
+                                        </div>
+
+                                        <div className={styles.profileformGroup}>
+                                            <label>Government ID Number*</label>
+
+                                            <input
+                                                type="text"
+                                                name="dlNumber"
+                                                value={values.dlNumber}
+                                                onChange={(e) =>
+                                                    setFieldValue(
+                                                        "dlNumber",
+                                                        cleanDl(e.target.value)
+                                                    )
+                                                }
+                                                placeholder={dlRule.example}
+                                                maxLength={dlRule.maxLength}
+                                                autoComplete="off"
+                                                disabled={idUploading}
+                                            />
+
+                                            {dlNumberClean.length > 0 && !dlEntryValid ? (
+                                                <p style={{ color: "red", fontSize: "12px" }}>
+                                                    Invalid government ID number.
+                                                </p>
+                                            ) : wrongCountryDoc ? null : dlNumberClean.length > 0 &&
+                                              dlHasReadableImage &&
+                                              dlMatchState === "incomplete" ? (
+                                                <p style={{ color: "red", fontSize: "12px" }}>
+                                                    ID number is incomplete. Enter the complete
+                                                    number printed on the uploaded document.
+                                                </p>
+                                            ) : dlNumberClean.length > 0 &&
+                                              dlHasReadableImage &&
+                                              dlMatchState === "mismatch" ? (
+                                                <p style={{ color: "red", fontSize: "12px" }}>
+                                                    ID number does not match the uploaded document.
+                                                    Please check the number and try again.
+                                                </p>
+                                            ) : dlEntryValid &&
+                                              dlHasReadableImage &&
+                                              dlMatchesImage ? (
+                                                <p style={{ color: "#218653", fontSize: "12px" }}>
+                                                    Government ID number matches the uploaded
+                                                    document.
+                                                </p>
+                                            ) : dlEntryValid ? null : (
+                                                <p style={{ fontSize: "11px", color: "#6B6B6B" }}>
+                                                    Enter your Government ID number
+                                                </p>
+                                            )}
+                                        </div>
+                                    </div>
+                                </>
+                            )}
                         </form>
                     </div>
                 </div>
