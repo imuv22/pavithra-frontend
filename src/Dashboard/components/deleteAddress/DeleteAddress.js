@@ -5,6 +5,8 @@ import { useFormik } from 'formik';
 import { CancelIcon, DeleteDataIcon } from '../../../Svg';
 import { cancle, delet } from '../../../MaterialUI';
 // import { cancle, delet } from '../MaterialsUI';
+
+
 const DeleteModal = ({
     closeModal,
     open,
