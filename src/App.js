@@ -49,6 +49,7 @@ import InternationalPolicy from './Website/pages/terms-policy/InternationalPolic
 import LoginWithMail from './Website/auth/signin/LoginWithMail';
 import Cookies from './Website/components/maincomps/cookies/Cookies';
 import SearchedProduct from './Website/components/maincomps/navbar/SearchedProduct';
+import OpenInAppPopup from './components/OpenInAppPopup';
 
 const App = () => {
   const location = useLocation();
@@ -65,6 +66,7 @@ const App = () => {
 
   return (
     <>
+      <OpenInAppPopup />
       <Navbar />
       {/* {!excludedPaths.includes(location.pathname) && <Breadcrumbs />} */}
       <SignIn />
