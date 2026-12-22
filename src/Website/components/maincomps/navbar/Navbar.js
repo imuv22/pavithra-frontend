@@ -39,7 +39,11 @@ const Navbar = ({ message, onClose }) => {
   const { selectedCountry, setSelectedCountry } = useCurrency();
 
   // Hide the currency dropdown on the checkout page
-  const isCheckoutPage = location.pathname.toLowerCase().startsWith('/checkout');
+// Hide the currency dropdown on checkout, orders and order details pages
+const currentPath = location.pathname.toLowerCase();
+const hideCurrencyDropdown = ['/checkout', '/order'].some((path) =>
+  currentPath.startsWith(path)
+);
 
   const countries = [
     { name: 'India', currency: 'INR', code: 'in' },
@@ -409,7 +413,8 @@ const Navbar = ({ message, onClose }) => {
               )}
 
               {/* Currency dropdown (hidden on the checkout page) */}
-              {!isCheckoutPage && (
+{/* Currency dropdown (hidden on checkout and order pages) */}
+{!hideCurrencyDropdown && (
                 <div
                   ref={currencyDropdownRef}
                   className={styles.currencyDropdown}
