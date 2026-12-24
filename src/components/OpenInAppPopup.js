@@ -7,6 +7,8 @@ const button = {
   textDecoration: "none", cursor: "pointer",
 };
 
+
+
 export default function OpenInAppPopup() {
   const { pathname, search, origin } = window.location;
   const [open, setOpen] = useState(
